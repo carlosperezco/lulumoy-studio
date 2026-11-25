@@ -118,8 +118,16 @@ int listOperations() {
     for (const cvcore::Operation* op : cvcore::Registry::instance().all()) {
         std::cout << op->id() << "  [" << op->menu() << "]  " << op->label() << "\n";
         for (const cvcore::ParamSpec& p : op->params()) {
+            if (p.type == cvcore::ParamType::Matrix) {
+                const std::string n = cvcore::formatNumber(p.def);
+                std::cout << "    " << p.key << ".rows, " << p.key << ".cols (1-" << cvcore::formatNumber(p.max) << "), "
+                          << p.key << ".0 ... " << p.key << ".<rows*cols-1>   (" << p.label << ", default " << n << "x" << n
+                          << " identity)\n";
+                continue;
+            }
             std::cout << "    " << p.key << " = " << cvcore::formatNumber(p.def) << "   (" << p.label << ")\n";
         }
+        if (op->channelWise()) std::cout << "    channels = 15   (R=1 G=2 B=4 A=8; only these channels change)\n";
     }
     return 0;
 }

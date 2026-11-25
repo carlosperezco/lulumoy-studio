@@ -29,6 +29,7 @@
 
 #include <opencv2/core.hpp>
 
+#include "cvcore/channels.h"
 #include "cvcore/error.h"
 #include "cvcore/image_info.h"
 #include "cvcore/vectorize.h"
@@ -36,6 +37,7 @@
 #include "cvcore/pipeline.h"
 #include "cvcore/registry.h"
 #include "help.h"
+#include "histogram_window.h"
 #include "image_view.h"
 #include "lulumoy_version.h"
 #include "param_dialog.h"
@@ -103,6 +105,8 @@ private:
     void onOpen();
     void onClose();
     void onSaveAs();
+    void onSaveChannels();
+    void onHistogram();
     void onExportSvg();
     void onProperties();
     void onUndo();
@@ -168,6 +172,7 @@ private:
     std::string lastFolder_;  ///< Última carpeta usada en un diálogo.
     double zoom_ = 1.0;
     std::map<std::string, cvcore::ParamValues> lastParams_; ///< Últimos parámetros usados por operación.
+    std::unique_ptr<HistogramWindow> histogram_; ///< Se crea la primera vez que se pide.
     cvcore::ParamValues vectorParams_;                      ///< Últimos parámetros de vectorización.
 
     /// Estado del modo de selección de puntos (inactivo si op es nullptr).
@@ -306,6 +311,7 @@ void MainWindow::rebuildMenus() {
     GtkWidget* file = ensureMenu("file");
     addItem(file, T("file.open"), [this] { onOpen(); }, GDK_KEY_o);
     needImage_.push_back(addItem(file, T("file.save_as"), [this] { onSaveAs(); }, GDK_KEY_s));
+    needImage_.push_back(addItem(file, T("file.save_channels"), [this] { onSaveChannels(); }));
     needImage_.push_back(addItem(file, T("file.export_svg"), [this] { onExportSvg(); }, GDK_KEY_e));
     needImage_.push_back(addItem(file, T("file.properties"), [this] { onProperties(); }, GDK_KEY_i));
     needImage_.push_back(addItem(file, T("file.close"), [this] { onClose(); }, GDK_KEY_w));
@@ -337,6 +343,8 @@ void MainWindow::rebuildMenus() {
     needImage_.push_back(addItem(view, T("view.zoom_out"), [this] { setZoom(zoom_ / 1.25); }, GDK_KEY_minus));
     needImage_.push_back(addItem(view, T("view.zoom_100"), [this] { setZoom(1.0); }, GDK_KEY_1));
     needImage_.push_back(addItem(view, T("view.zoom_fit"), [this] { setZoom(fitZoom()); }, GDK_KEY_0));
+    addSeparator(view);
+    needImage_.push_back(addItem(view, T("view.histogram"), [this] { onHistogram(); }, GDK_KEY_h));
 
     // Idioma: un elemento por cada archivo .lang encontrado.
     GtkWidget* language = ensureMenu("language");
@@ -436,6 +444,7 @@ void MainWindow::refreshImage() {
         view_->setImage(current_, zoom_);
         gtk_stack_set_visible_child_name(GTK_STACK(stack_), "image");
     }
+    if (histogram_) histogram_->setImage(current_); // solo recalcula si la imagen cambió y está visible
     updateSensitivity();
     updateTitle();
     updateStatus();
@@ -580,6 +589,61 @@ void MainWindow::onSaveAs() {
 }
 
 /**
+ * @brief Guarda cada canal de color como una imagen en grises aparte.
+ *
+ * A partir del nombre elegido, p. ej. "foto.png", escribe "foto_R.png",
+ * "foto_G.png", "foto_B.png" (y "foto_A.png" si hay transparencia). Si alguno
+ * de esos archivos ya existe no se escribe ninguno y se pide otro nombre.
+ */
+void MainWindow::onSaveChannels() {
+    if (!hasImage()) return;
+    if (current_.channels() < 3) {
+        showMessage(GTK_MESSAGE_INFO, i18n_.tr("err.needs_color", "This operation needs a color image"));
+        return;
+    }
+    static const char* const kSuffix[] = {"_R", "_G", "_B", "_A"};
+    std::string suggested = cvcore::suggestNewPath(path_);
+    for (;;) {
+        std::string path = chooseFile(true, FileKind::Image, T("dialog.save_channels"), suggested);
+        if (path.empty()) return;
+        fs::path base = cvcore::fromUtf8(path);
+        if (!base.has_extension()) base += ".png";
+        const std::string ext = cvcore::toUtf8(base.extension());
+        const fs::path stem = base.parent_path() / base.stem();
+        std::vector<std::string> names;
+        bool exists = false;
+        for (int c = 0; c < current_.channels() && c < 4; ++c) {
+            names.push_back(cvcore::toUtf8(stem) + kSuffix[c] + ext);
+            exists = exists || fs::exists(cvcore::fromUtf8(names.back()));
+        }
+        if (exists) {
+            showMessage(GTK_MESSAGE_ERROR, i18n_.tr("err.file_exists", "The file already exists"));
+            suggested = cvcore::suggestNewPath(path);
+            continue;
+        }
+        try {
+            std::string list;
+            for (std::size_t c = 0; c < names.size(); ++c) {
+                cvcore::saveImageNew(names[c], cvcore::extractChannel(current_, static_cast<cvcore::Channel>(c)));
+                list += (c ? ", " : " ") + cvcore::toUtf8(cvcore::fromUtf8(names[c]).filename());
+            }
+            gtk_label_set_text(GTK_LABEL(status_), (T("status.channels_saved") + list).c_str());
+            return;
+        } catch (const std::exception& e) {
+            showMessage(GTK_MESSAGE_ERROR, errorText(e));
+            suggested = cvcore::suggestNewPath(path);
+        }
+    }
+}
+
+/// Ver › Histograma: abre (o trae al frente) la ventana del histograma.
+void MainWindow::onHistogram() {
+    if (!histogram_) histogram_ = std::make_unique<HistogramWindow>(GTK_WINDOW(window_), i18n_);
+    histogram_->setImage(current_);
+    histogram_->present();
+}
+
+/**
  * @brief Exportar SVG: vectoriza la imagen actual en blanco y negro.
  *
  * Primero se ajustan los parámetros con vista previa; después se elige el
@@ -672,11 +736,10 @@ void MainWindow::runOperation(const cvcore::Operation& op, cvcore::ParamValues v
     });
     cv::Mat result; // la vista previa del diálogo, si se calculó con los valores elegidos
     if (hasDialog && !runParamDialog(GTK_WINDOW(window_), i18n_, op, values, current_, &result)) return;
-    values = cvcore::sanitize(specs, values);
+    values = cvcore::sanitizeStep(op, values); // conserva la máscara de canales, si la hay
 
     try {
-        if (result.empty()) result = op.apply(current_, values);
-        if (result.empty()) throw cvcore::Error("operation_failed", "The operation failed", op.id());
+        if (result.empty()) result = cvcore::applyStep(op, current_, values);
         current_ = result;
         chain_.add({op.id(), values});
         lastParams_[op.id()] = values;
@@ -886,10 +949,43 @@ void MainWindow::onViewChain() {
     for (const cvcore::Step& step : chain_.steps()) {
         const cvcore::Operation* op = cvcore::Registry::instance().find(step.opId);
         text += "\n" + std::to_string(number++) + ". " + (op ? opLabel(*op) : step.opId);
+        // Las matrices se muestran como tabla y la máscara de canales por sus nombres.
         std::string params;
+        std::vector<std::string> matrices;
+        if (op) {
+            for (const cvcore::ParamSpec& s : op->params()) {
+                if (s.type == cvcore::ParamType::Matrix) matrices.push_back(s.key);
+            }
+        }
+        auto inMatrix = [&](const std::string& k) {
+            for (const std::string& m : matrices) {
+                if (k.compare(0, m.size() + 1, m + ".") == 0) return true;
+            }
+            return false;
+        };
         for (const auto& p : step.params) {
+            if (inMatrix(p.first)) continue;
             if (!params.empty()) params += ", ";
-            params += p.first + "=" + cvcore::formatNumber(p.second);
+            if (p.first == cvcore::kChannelsKey) {
+                static const char* const kNames[] = {"R", "G", "B", "A"};
+                std::string names;
+                for (int c = 0; c < 4; ++c) {
+                    if (static_cast<int>(p.second) & (1 << c)) names += names.empty() ? kNames[c] : std::string("+") + kNames[c];
+                }
+                params += p.first + "=" + (names.empty() ? "-" : names);
+            } else {
+                params += p.first + "=" + cvcore::formatNumber(p.second);
+            }
+        }
+        for (const std::string& m : matrices) {
+            int rows = 1, cols = 1;
+            const std::vector<double> v = cvcore::getMatrix(step.params, m, rows, cols);
+            std::string table = m + "=" + std::to_string(rows) + "\xC3\x97" + std::to_string(cols) + " [";
+            for (int r = 0; r < rows; ++r) {
+                for (int c = 0; c < cols; ++c) table += (c ? " " : "") + cvcore::formatNumber(v[static_cast<std::size_t>(r) * cols + c]);
+                table += r + 1 < rows ? "; " : "]";
+            }
+            params += (params.empty() ? "" : ", ") + table;
         }
         if (!params.empty()) text += " (" + params + ")";
     }
@@ -1071,6 +1167,11 @@ void MainWindow::setLanguage(const std::string& code) {
         config_.save(); // se recuerda para el próximo arranque
     }
     retranslate();
+    if (histogram_) {
+        const bool wasVisible = histogram_->visible();
+        histogram_.reset();
+        if (wasVisible) onHistogram();
+    }
 }
 
 /// Datos para abrir la imagen inicial cuando la ventana ya tiene tamaño.

@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 
+#include "cvcore/channels.h"
 #include "cvcore/error.h"
 #include "help.h"
 #include "image_view.h"
@@ -46,6 +47,7 @@ struct State {
     GtkWidget* zoom = nullptr;    ///< Lista: ajustar / 100 %.
     GtkWidget* stats = nullptr;   ///< Tamaño del resultado y tiempo de cálculo.
     GtkWidget* pointer = nullptr; ///< Píxel bajo el ratón.
+    GtkWidget* channels[4] = {nullptr, nullptr, nullptr, nullptr}; ///< Casillas R, G, B, A (si la operación lo admite).
     guint timer = 0;              ///< Recálculo pendiente (0 = ninguno).
     cv::Mat result;               ///< Último resultado calculado.
     cvcore::ParamValues resultValues; ///< Valores con los que se calculó.
@@ -101,13 +103,28 @@ void render(State& s) {
     }
 }
 
+/// Valores del editor más la máscara de canales elegidos (solo si no son todos).
+cvcore::ParamValues currentValues(const State& s) {
+    cvcore::ParamValues values = s.editor->values();
+    if (s.channels[0]) {
+        int mask = 0;
+        for (int c = 0; c < 4; ++c) {
+            if (s.channels[c] && gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(s.channels[c]))) mask |= 1 << c;
+        }
+        // Sin canal alfa en la imagen, "R, G y B" equivale a todos.
+        if (!s.channels[3] && (mask & 7) == 7) mask = cvcore::kChannelsAll;
+        if (mask != cvcore::kChannelsAll) values[cvcore::kChannelsKey] = mask;
+    }
+    return values;
+}
+
 /// Aplica la operación con los valores actuales y muestra el resultado.
 void recompute(State& s) {
     const I18n& i18n = *s.i18n;
-    const cvcore::ParamValues values = s.editor->values();
+    const cvcore::ParamValues values = currentValues(s);
     try {
         const auto start = std::chrono::steady_clock::now();
-        cv::Mat out = s.op->apply(*s.image, values);
+        cv::Mat out = cvcore::applyStep(*s.op, *s.image, values); // igual que al aplicar o en una cadena
         const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
         if (out.empty()) throw cvcore::Error("operation_failed", "The operation failed", s.op->id());
         s.result = out;
@@ -154,7 +171,7 @@ void onEnabled(GtkToggleButton*, gpointer data) {
     auto* s = static_cast<State*>(data);
     const bool on = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(s->enabled));
     gtk_widget_set_sensitive(s->show, on);
-    if (on && (s->result.empty() || s->resultValues != s->editor->values())) {
+    if (on && (s->result.empty() || s->resultValues != currentValues(*s))) {
         schedule(*s, 0);
     } else {
         cancelTimer(*s);
@@ -250,6 +267,26 @@ bool runParamDialog(GtkWindow* parent, const I18n& i18n, const cvcore::Operation
         // Columna izquierda: parámetros y opciones de la vista previa.
         GtkWidget* left = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
         gtk_box_pack_start(GTK_BOX(left), editor.widget(), FALSE, FALSE, 0);
+
+        // Canales a los que se aplica (solo filtros que conservan el formato, en imágenes en color).
+        if (op.channelWise() && image.channels() >= 3) {
+            const auto previous = values.find(cvcore::kChannelsKey);
+            const int mask = previous != values.end() ? static_cast<int>(previous->second) : cvcore::kChannelsAll;
+            GtkWidget* row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+            gtk_container_set_border_width(GTK_CONTAINER(row), 12);
+            gtk_box_pack_start(GTK_BOX(row), label(i18n.tr("prev.channels")), FALSE, FALSE, 0);
+            static const char* const kNames[] = {"R", "G", "B", "A"};
+            for (int c = 0; c < image.channels() && c < 4; ++c) {
+                state.channels[c] = gtk_check_button_new_with_label(kNames[c]);
+                gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(state.channels[c]), (mask & (1 << c)) != 0);
+                g_signal_connect_swapped(state.channels[c], "toggled", G_CALLBACK(+[](gpointer data) {
+                    schedule(*static_cast<State*>(data), kDelayMs);
+                }), &state);
+                gtk_box_pack_start(GTK_BOX(row), state.channels[c], FALSE, FALSE, 0);
+            }
+            gtk_box_pack_start(GTK_BOX(left), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 0);
+            gtk_box_pack_start(GTK_BOX(left), row, FALSE, FALSE, 0);
+        }
         GtkWidget* options = gtk_grid_new();
         gtk_grid_set_row_spacing(GTK_GRID(options), 8);
         gtk_grid_set_column_spacing(GTK_GRID(options), 12);
@@ -316,7 +353,7 @@ bool runParamDialog(GtkWindow* parent, const I18n& i18n, const cvcore::Operation
     }
     if (accepted) {
         editor.commit(); // confirma el texto escrito a mano
-        values = editor.values();
+        values = preview ? currentValues(state) : editor.values();
         if (result && preview && !state.result.empty() && state.resultValues == values) *result = state.result;
     }
     gtk_widget_destroy(dialog);

@@ -48,6 +48,17 @@ public:
     virtual std::vector<ParamSpec> params() const { return {}; }
 
     /**
+     * @brief Indica si la operación se puede limitar a algunos canales de color.
+     *
+     * Debe devolver true solo si el resultado tiene el mismo tamaño, profundidad
+     * y número de canales que la entrada (filtros, umbrales, brillo...). Entonces
+     * el diálogo ofrece elegir los canales R, G, B (y A) y, con la clave
+     * reservada "channels" (ver channels.h), los canales no elegidos se dejan
+     * como estaban.
+     */
+    virtual bool channelWise() const { return false; }
+
+    /**
      * @brief Aplica la operación.
      * @param input  Imagen de entrada (no se modifica).
      * @param values Valores ya validados con sanitize().

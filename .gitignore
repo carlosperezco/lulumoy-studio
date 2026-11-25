@@ -38,3 +38,7 @@ Desktop.ini
 
 # Imágenes de prueba y resultados (quite esta línea si quiere versionarlas)
 /pruebas/
+
+# Sitio web del proyecto: está aparte, en ../lulumoy-web. Esta línea evita subirlo
+# si alguna vez se copia dentro de esta carpeta.
+/lulumoy-web/

@@ -17,6 +17,7 @@ from mathml import *  # noqa: E402,F401
 import pages_filters  # noqa: E402
 import pages_geometry  # noqa: E402
 import pages_vector  # noqa: E402
+import pages_channels  # noqa: E402
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 LANGS = ('es', 'en', 'it')
@@ -32,6 +33,7 @@ UI = {
     'geometry': {'es': 'Geometría', 'en': 'Geometry', 'it': 'Geometria'},
     'format': {'es': 'Formato', 'en': 'Format', 'it': 'Formato'},
     'filters': {'es': 'Filtros', 'en': 'Filters', 'it': 'Filtri'},
+    'channels': {'es': 'Canales e histograma', 'en': 'Channels and histogram', 'it': 'Canali e istogramma'},
     'vector': {'es': 'Vectorización', 'en': 'Vectorization', 'it': 'Vettorializzazione'},
     'notation': {'es': 'Notación', 'en': 'Notation', 'it': 'Notazione'},
     'intro': {
@@ -40,9 +42,9 @@ UI = {
         'it': 'Questa guida spiega che cosa calcola ogni operazione di Lulumoy Studio e come influisce ogni parametro. Le formule seguono le definizioni delle funzioni di OpenCV usate dal programma. Si apre anche con il pulsante <b>Aiuto</b> di ogni dialogo dei parametri e con F1.',
     },
     'notation_text': {
-        'es': 'I(x, y) es el valor del píxel de la columna x y la fila y, con el origen en la esquina superior izquierda; I′ es el resultado. W×H es el tamaño de la imagen y M el valor máximo de su profundidad (255 en 8 bits, 65535 en 16 bits). ∗ indica convolución. Salvo que se diga lo contrario, en las imágenes en color cada canal se procesa por separado.',
-        'en': 'I(x, y) is the value of the pixel in column x and row y, with the origin at the top-left corner; I′ is the result. W×H is the image size and M the maximum value of its bit depth (255 for 8 bits, 65535 for 16 bits). ∗ denotes convolution. Unless stated otherwise, colour images are processed channel by channel.',
-        'it': "I(x, y) è il valore del pixel della colonna x e della riga y, con l'origine nell'angolo superiore sinistro; I′ è il risultato. W×H è la dimensione dell'immagine e M il valore massimo della sua profondità (255 a 8 bit, 65535 a 16 bit). ∗ indica la convoluzione. Salvo indicazione contraria, nelle immagini a colori ogni canale si elabora separatamente.",
+        'es': 'I(x, y) es el valor del píxel de la columna x y la fila y, con el origen en la esquina superior izquierda; I′ es el resultado. W×H es el tamaño de la imagen y M el valor máximo de su profundidad (255 en 8 bits, 65535 en 16 bits). ∗ indica convolución. Salvo que se diga lo contrario, en las imágenes en color cada canal se procesa por separado. En los filtros, las casillas <b>Aplicar a los canales</b> del diálogo limitan la operación a los canales marcados; los demás se conservan sin cambios.',
+        'en': 'I(x, y) is the value of the pixel in column x and row y, with the origin at the top-left corner; I′ is the result. W×H is the image size and M the maximum value of its bit depth (255 for 8 bits, 65535 for 16 bits). ∗ denotes convolution. Unless stated otherwise, colour images are processed channel by channel. In the filters, the <b>Apply to channels</b> boxes of the dialog restrict the operation to the checked channels; the others are kept unchanged.',
+        'it': "I(x, y) è il valore del pixel della colonna x e della riga y, con l'origine nell'angolo superiore sinistro; I′ è il risultato. W×H è la dimensione dell'immagine e M il valore massimo della sua profondità (255 a 8 bit, 65535 a 16 bit). ∗ indica la convoluzione. Salvo indicazione contraria, nelle immagini a colori ogni canale si elabora separatamente. Nei filtri, le caselle <b>Applica ai canali</b> del dialogo limitano l'operazione ai canali selezionati; gli altri restano invariati.",
     },
 }
 
@@ -50,7 +52,9 @@ GROUPS = [
     ('geometry', ['edit.rotate', 'edit.flip', 'edit.crop', 'edit.affine', 'edit.perspective', 'interpolation']),
     ('format', ['format']),
     ('filters', ['filter.gaussian', 'filter.box', 'filter.median', 'filter.bilateral', 'filter.sharpen', 'filter.canny',
-                 'filter.threshold', 'filter.brightness_contrast', 'filter.morphology']),
+                 'filter.threshold', 'filter.adaptive_threshold', 'filter.brightness_contrast', 'filter.morphology',
+                 'filter.convolution']),
+    ('channels', ['channels.extract', 'channels.invert', 'channels.levels', 'channels.reorder', 'histogram']),
     ('vector', ['vectorize']),
 ]
 
@@ -102,8 +106,11 @@ def page_title(page, tr):
 
 
 def all_pages():
-    pages = list(pages_geometry.PAGES) + list(pages_filters.PAGES) + [pages_vector.PAGE]
-    return {p['id']: p for p in pages}
+    pages = list(pages_geometry.PAGES) + list(pages_filters.PAGES) + list(pages_channels.PAGES) + [pages_vector.PAGE]
+    table = {p['id']: p for p in pages}
+    if pages_channels.OTSU_BLOCK not in table['filter.threshold']['blocks']:
+        table['filter.threshold']['blocks'].append(pages_channels.OTSU_BLOCK)
+    return table
 
 
 def title_of(page, lang, tr):

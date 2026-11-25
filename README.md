@@ -18,10 +18,9 @@ A free, modular image editor in C++17, built with **GTK 3** (user interface) and
 **Download:** the Windows installer is in the *Releases* section of this repository. On
 Linux, build it from source (see [Building](#building)).
 
-Lulumoy Studio is the first application of **DonatellaTech** (https://donatellatech.com), a
-project that will bring together several open-source applications.
+Lulumoy Studio is part of **DonatellaTech** (https://donatellatech.com).
 
-Dependencies: only GTK 3 and OpenCV (modules `core`, `imgproc`, `imgcodecs`). Everything
+Dependencies: only GTK 3 and OpenCV 4 or 5 (modules `core`, `imgproc`, `imgcodecs`, plus `geometry` in OpenCV 5). Everything
 else is the C++ standard library: configuration, languages and command chains are plain
 text files read by the program's own code.
 
@@ -111,12 +110,13 @@ up in `build/bin`. Every build copies those folders again: edit the originals, n
 
 | Menu | Functions |
 |---|---|
-| File | Open, Save as (always a new file, never overwrites), Export SVG (vectorize), Properties, Close image, Quit |
+| File | Open, Save as (always a new file, never overwrites), Save channels separately (R, G, B and alpha as grayscale images), Export SVG (vectorize), Properties, Close image, Quit |
 | Edit | Undo last step, Restore original, Rotate, Flip, Crop, Affine transform (3 points) and perspective transform (4 points) with the mouse |
 | Edit > Change format | 8 bits, 16 bits, Grayscale, Color |
-| Edit > Filters | Gaussian, box, median, bilateral, sharpen, Canny, threshold, brightness/contrast, morphology |
+| Edit > Filters | Gaussian, box, median, bilateral, sharpen, Canny, threshold (manual or Otsu), adaptive threshold, brightness/contrast, morphology, convolution with a user-defined kernel |
+| Edit > Channels | Extract a channel, invert channels, gain and offset per channel, reorder channels |
 | Chain | View current chain, Save chain, Apply chain from file |
-| View | Zoom in, zoom out, 100 %, fit to window |
+| View | Zoom in, zoom out, 100 %, fit to window, Histogram (Ctrl+H) |
 | Language | One item for each file in `lang/` |
 | Help | Mathematical guide to parameters (F1), DonatellaTech: mission and vision, About |
 
@@ -146,6 +146,21 @@ The preview applies the operation to the full image, so it is exactly what you w
 the bilateral filter it may take a while: the *Preview* check box turns it off, and the
 program remembers the choice. With *Fit*, the image is shown reduced: to judge a filter,
 look at it at 100 %.
+
+In color images, the filter dialogs also show **Apply to channels: R G B (A)**. Unchecked
+channels are kept unchanged, so a filter can be applied to a single color layer. The choice
+is saved in the chain as `channels` (R = 1, G = 2, B = 4, A = 8).
+
+### Convolution and histogram
+
+*Edit > Filters > Convolution* applies a kernel of up to 15×15 that you type in a table. The
+*Preset* list loads common kernels (Gaussian, sharpen, Laplacian, Sobel, Prewitt, Scharr,
+emboss, motion blur...), which can then be edited. Options: divide by the kernel sum, strict
+convolution (kernel rotated 180°), absolute value, offset and border mode.
+
+*View > Histogram* opens a small window, next to the main one, with the histogram of each
+channel (linear or logarithmic scale) and the minimum, maximum, mean, standard deviation
+and median. It follows the image as operations are applied.
 
 ### Transforms, SVG and properties
 
@@ -283,6 +298,15 @@ interface requests them with mouse clicks, in the declared order, and the module
 them as `getReal(p, "p1.x")` and `getReal(p, "p1.y")`, in pixels. `core/modules/affine.cpp`
 and `perspective.cpp` are the examples.
 
+A module can take a numeric matrix with `ParamSpec::matrix("kernel", "Kernel", 3, 15, presets)`
+(default size, maximum size and optional named presets). The dialog shows it as an editable
+table; the module reads it with `getMatrix(p, "kernel", rows, cols)`, which returns the
+values row by row. `core/modules/filters_convolution.cpp` is the example.
+
+A filter that processes each channel independently can return `true` from `channelWise()`.
+The dialog then offers the *Apply to channels* boxes, and the core restores the unchecked
+channels automatically; the module does not need to do anything else.
+
 To have the preview mark an area on the original image (like the crop rectangle), a
 module can implement `region()`, which returns the vertices of a polygon in input-image
 coordinates.
@@ -298,7 +322,7 @@ change `lang.name`. It appears in the Language menu at startup.
 ## Versions
 
 The version follows the MAJOR.MINOR.PATCH scheme ([semantic versioning](https://semver.org)).
-Current version: **1.0.0**. The changes in each version are listed in
+Current version: **1.1.0**. The changes in each version are listed in
 [CHANGELOG.md](CHANGELOG.md).
 
 | Change | Example | When |
@@ -307,13 +331,13 @@ Current version: **1.0.0**. The changes in each version are listed in
 | MINOR | 1.0.1 → 1.1.0 | New features that do not change existing behavior |
 | MAJOR | 1.4.0 → 2.0.0 | Incompatible changes (for example, in the chain format or the module interface) |
 
-The version is set in a single place, the `project(lulumoy VERSION 1.0.0 ...)` line in
+The version is set in a single place, the `project(lulumoy VERSION 1.1.0 ...)` line in
 `CMakeLists.txt`. The About dialog, `lulumoy --version`, the installer name, the Windows
 `.exe` properties and the Doxygen documentation all take it from there. When releasing a
 version, tag it in git:
 
 ```bash
-git tag -a v1.0.0 -m "Lulumoy Studio 1.0.0"
+git tag -a v1.1.0 -m "Lulumoy Studio 1.1.0"
 ```
 
 ## Documentation (Doxygen)
@@ -341,9 +365,9 @@ account when distributing the compiled program, are in
 The icon (`assets/lulumoy_icon.svg`, a turtle with a camera) is an original design created
 for this project and is distributed under the same MIT license.
 
-Developed with the help of Claude (Anthropic) as a programming assistant.
-
 ## Supporting the project
 
-If you find this program useful, you can support it with a donation through GitHub's
-"Sponsor" button. It is entirely voluntary.
+If you find this program useful, you can buy me a coffee at
+[buymeacoffee.com/CarlosNPerezM](https://buymeacoffee.com/CarlosNPerezM) (also from the
+"Sponsor" button of this repository). It is only a voluntary, one-off donation: it does not
+entitle you to support or priority, and it is not a subscription.

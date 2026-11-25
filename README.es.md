@@ -18,10 +18,9 @@ Editor de imágenes libre y modular en C++17 con **GTK 3** (interfaz) y **OpenCV
 **Descarga:** el instalador para Windows está en la sección *Releases* de este repositorio.
 En Linux se compila desde el código (ver [Compilar](#compilar)).
 
-Lulumoy Studio es la primera aplicación de **DonatellaTech** (https://donatellatech.com), un
-proyecto que reunirá varias aplicaciones de código abierto.
+Lulumoy Studio forma parte de **DonatellaTech** (https://donatellatech.com).
 
-Dependencias: solo GTK 3 y OpenCV (módulos `core`, `imgproc`, `imgcodecs`). El resto es
+Dependencias: solo GTK 3 y OpenCV 4 o 5 (módulos `core`, `imgproc`, `imgcodecs` y, en OpenCV 5, `geometry`). El resto es
 la librería estándar de C++: configuración, idiomas y cadenas de comandos son archivos de
 texto leídos con código propio.
 
@@ -112,12 +111,13 @@ El ejecutable, `libcvcore` y las carpetas `config/`, `lang/`, `assets/` y `help/
 
 | Menú | Funciones |
 |---|---|
-| Archivo | Abrir, Guardar como (siempre archivo nuevo, nunca sobrescribe), Exportar SVG (vectorizar), Propiedades, Cerrar imagen, Salir |
+| Archivo | Abrir, Guardar como (siempre archivo nuevo, nunca sobrescribe), Guardar canales por separado (R, G, B y alfa como imágenes en grises), Exportar SVG (vectorizar), Propiedades, Cerrar imagen, Salir |
 | Edición | Deshacer último paso, Restaurar original, Rotar, Voltear, Recortar, Transformación afín (3 puntos) y de perspectiva (4 puntos) con el ratón |
 | Edición > Cambiar formato | 8 bits, 16 bits, Escala de grises, Color |
-| Edición > Filtros | Gaussiano, media, mediana, bilateral, enfocar, Canny, umbral, brillo/contraste, morfología |
+| Edición > Filtros | Gaussiano, media, mediana, bilateral, enfocar, Canny, umbral (manual u Otsu), umbral adaptativo, brillo/contraste, morfología, convolución con núcleo definido por el usuario |
+| Edición > Canales | Extraer un canal, invertir canales, ganancia y desplazamiento por canal, reordenar canales |
 | Cadena | Ver cadena actual, Guardar cadena, Aplicar cadena desde archivo |
-| Ver | Acercar, alejar, 100 %, ajustar a la ventana |
+| Ver | Acercar, alejar, 100 %, ajustar a la ventana, Histograma (Ctrl+H) |
 | Idioma | Un elemento por cada archivo de `lang/` |
 | Ayuda | Guía matemática de parámetros (F1), misión y visión de DonatellaTech, Acerca de |
 
@@ -147,6 +147,23 @@ se obtendrá (al aceptar no se vuelve a calcular). En imágenes muy grandes y co
 lentos, como el bilateral, puede tardar: la casilla *Vista previa* la desactiva, y el
 programa recuerda la elección. Con *Ajustar*, la imagen se ve reducida: para juzgar un
 filtro conviene mirar al 100 %.
+
+En imágenes en color, los diálogos de los filtros muestran además **Aplicar a los canales:
+R G B (A)**. Los canales sin marcar se conservan sin cambios, así que un filtro se puede
+aplicar a una sola capa de color. La elección se guarda en la cadena como `channels`
+(R = 1, G = 2, B = 4, A = 8).
+
+### Convolución e histograma
+
+*Edición > Filtros > Convolución* aplica un núcleo de hasta 15×15 que se escribe en una
+tabla. La lista *Predefinido* carga núcleos conocidos (gaussiano, enfoque, Laplaciano, Sobel,
+Prewitt, Scharr, relieve, desenfoque de movimiento...), que después se pueden editar.
+Opciones: dividir por la suma del núcleo, convolución estricta (núcleo girado 180°), valor
+absoluto, desplazamiento y tipo de borde.
+
+*Ver > Histograma* abre una ventana pequeña, junto a la principal, con el histograma de cada
+canal (escala lineal o logarítmica) y el mínimo, máximo, media, desviación típica y mediana.
+Sigue a la imagen a medida que se aplican operaciones.
 
 ### Transformaciones, SVG y propiedades
 
@@ -283,6 +300,16 @@ interfaz los solicita con clics del ratón, en el orden declarado, y el módulo 
 `getReal(p, "p1.x")` y `getReal(p, "p1.y")`, en píxeles. `core/modules/affine.cpp` y
 `perspective.cpp` son los ejemplos.
 
+Un módulo puede recibir una matriz numérica con
+`ParamSpec::matrix("kernel", "Kernel", 3, 15, presets)` (tamaño inicial, tamaño máximo y,
+opcionalmente, matrices predefinidas con nombre). El diálogo la muestra como una tabla
+editable; el módulo la lee con `getMatrix(p, "kernel", rows, cols)`, que devuelve los valores
+fila por fila. `core/modules/filters_convolution.cpp` es el ejemplo.
+
+Un filtro que procesa cada canal por separado puede devolver `true` en `channelWise()`. El
+diálogo ofrece entonces las casillas *Aplicar a los canales* y el núcleo restaura solo los
+canales sin marcar; el módulo no tiene que hacer nada más.
+
 Para que la vista previa marque una zona sobre la imagen original (como el rectángulo del
 recorte), el módulo puede implementar `region()`, que devuelve los vértices de un polígono
 en coordenadas de la imagen de entrada.
@@ -298,7 +325,7 @@ cambie `lang.name`. Aparece en el menú Idioma al arrancar.
 ## Versiones
 
 La versión sigue el esquema MAYOR.MENOR.PARCHE ([versionado semántico](https://semver.org/lang/es/)).
-Versión actual: **1.0.0**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+Versión actual: **1.1.0**. Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
 
 | Cambio | Ejemplo | Cuándo |
 |---|---|---|
@@ -306,13 +333,13 @@ Versión actual: **1.0.0**. Los cambios de cada versión están en [CHANGELOG.md
 | MENOR | 1.0.1 → 1.1.0 | Funciones nuevas que no cambian lo que ya existía |
 | MAYOR | 1.4.0 → 2.0.0 | Cambios incompatibles (por ejemplo, en el formato de las cadenas o en la interfaz de los módulos) |
 
-La versión se cambia en un único sitio, la línea `project(lulumoy VERSION 1.0.0 ...)` de
+La versión se cambia en un único sitio, la línea `project(lulumoy VERSION 1.1.0 ...)` de
 `CMakeLists.txt`. De ahí salen el "Acerca de", `lulumoy --version`, el nombre del instalador,
 las propiedades del `.exe` en Windows y la documentación Doxygen. Al publicar una versión,
 conviene marcarla en git:
 
 ```bash
-git tag -a v1.0.0 -m "Lulumoy Studio 1.0.0"
+git tag -a v1.1.0 -m "Lulumoy Studio 1.1.0"
 ```
 
 ## Documentación (Doxygen)
@@ -340,9 +367,9 @@ cuenta al distribuir el programa compilado, están en
 El icono (`assets/lulumoy_icon.svg`, una tortuga con una cámara de fotos) es un diseño
 original creado para este proyecto y se distribuye con la misma licencia MIT.
 
-Desarrollado con la ayuda de Claude (Anthropic) como asistente de programación.
-
 ## Apoyar el proyecto
 
-Si este programa le resulta útil, puede apoyarlo con una donación desde el botón
-"Sponsor" de GitHub. Es completamente voluntario.
+Si este programa le resulta útil, puede invitarme a un café en
+[buymeacoffee.com/CarlosNPerezM](https://buymeacoffee.com/CarlosNPerezM) (también desde el
+botón "Sponsor" de este repositorio). Es solo una donación voluntaria y puntual: no da derecho
+a soporte ni a prioridad, y no es una suscripción.

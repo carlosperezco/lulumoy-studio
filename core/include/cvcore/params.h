@@ -3,8 +3,9 @@
  * @brief Descripción y valores de los parámetros de una operación.
  *
  * Todos los valores se guardan como `double` (un booleano es 0/1, una lista
- * de opciones es el índice elegido y un punto son dos valores, `clave.x` y
- * `clave.y`, en píxeles de la imagen). Así la interfaz puede generar
+ * de opciones es el índice elegido, un punto son dos valores, `clave.x` y
+ * `clave.y`, en píxeles de la imagen, y una matriz son `clave.rows`,
+ * `clave.cols` y un valor `clave.<i>` por elemento, por filas). Así la interfaz puede generar
  * el diálogo de parámetros sin conocer la operación y las cadenas de
  * comandos se guardan en texto plano sin librerías adicionales.
  */
@@ -21,8 +22,18 @@ namespace cvcore {
  *
  * `Point` no aparece en el diálogo de parámetros: la interfaz lo pide con
  * un clic del ratón sobre la imagen, en el orden en que se declaran.
+ * `Matrix` se edita como una tabla de números de tamaño variable.
  */
-enum class ParamType { Int, Double, Bool, Choice, Point };
+enum class ParamType { Int, Double, Bool, Choice, Point, Matrix };
+
+/// Matriz predefinida que la interfaz ofrece para un parámetro de tipo matriz.
+struct MatrixPreset {
+    std::string id;     ///< Identificador estable (se traduce con `<prefijo>.<clave>.<id>`).
+    std::string label;  ///< Nombre por defecto en inglés.
+    int rows = 1;
+    int cols = 1;
+    std::vector<double> values; ///< rows × cols valores, por filas.
+};
 
 /// Descripción de un parámetro configurable de una operación.
 struct ParamSpec {
@@ -35,6 +46,7 @@ struct ParamSpec {
     double step = 1.0;  ///< Incremento del control (Int/Double).
     std::vector<std::string> choices; ///< Opciones (solo Choice).
     std::string linkTo; ///< Solo Point: clave del punto del que este es destino (se dibuja una flecha).
+    std::vector<MatrixPreset> presets; ///< Solo Matrix: matrices predefinidas.
 
     /// Parámetro entero.
     static ParamSpec integer(std::string key, std::string label, int def, int min, int max, int step = 1);
@@ -51,6 +63,15 @@ struct ParamSpec {
      * @param linkTo Clave de otro punto del que este es el destino; vacío si es independiente.
      */
     static ParamSpec point(std::string key, std::string label, std::string linkTo = "");
+    /**
+     * @brief Matriz de números de tamaño variable (p. ej. un núcleo de convolución).
+     *
+     * Produce `<key>.rows`, `<key>.cols` y `<key>.<i>` con i = fila · cols + columna.
+     * Por defecto es la identidad de `defSize` × `defSize` (1 en el centro).
+     * @param maxSize Número máximo de filas y de columnas.
+     */
+    static ParamSpec matrix(std::string key, std::string label, int defSize, int maxSize,
+                            std::vector<MatrixPreset> presets = {});
 };
 
 /// Valores de los parámetros: clave -> valor numérico.
@@ -73,6 +94,12 @@ double getReal(const ParamValues& values, const std::string& key);
 int getInt(const ParamValues& values, const std::string& key);
 /// Lee un parámetro booleano.
 bool getBool(const ParamValues& values, const std::string& key);
+/**
+ * @brief Lee un parámetro de tipo matriz.
+ * @param rows,cols Reciben el tamaño (al menos 1 × 1).
+ * @return rows × cols valores por filas; los que falten valen 0.
+ */
+std::vector<double> getMatrix(const ParamValues& values, const std::string& key, int& rows, int& cols);
 
 /// Convierte un número a texto con punto decimal, sin depender del idioma del sistema.
 std::string formatNumber(double value);

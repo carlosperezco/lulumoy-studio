@@ -21,6 +21,7 @@ public:
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Gaussian blur"; }
     int order() const override { return 10; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {
             ParamSpec::integer("ksize", "Kernel size (odd)", 5, 1, 99, 2),
@@ -42,6 +43,7 @@ public:
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Box blur"; }
     int order() const override { return 20; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {ParamSpec::integer("ksize", "Kernel size", 5, 1, 99, 1)};
     }
@@ -60,6 +62,7 @@ public:
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Median blur"; }
     int order() const override { return 30; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {ParamSpec::integer("ksize", "Kernel size (odd)", 5, 3, 99, 2)};
     }
@@ -82,6 +85,7 @@ public:
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Bilateral filter"; }
     int order() const override { return 40; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {
             ParamSpec::integer("d", "Neighbourhood diameter", 9, 1, 25, 2),

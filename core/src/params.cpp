@@ -70,12 +70,51 @@ ParamSpec ParamSpec::point(std::string key, std::string label, std::string linkT
     return s;
 }
 
+ParamSpec ParamSpec::matrix(std::string key, std::string label, int defSize, int maxSize,
+                            std::vector<MatrixPreset> presets) {
+    ParamSpec s;
+    s.key = std::move(key);
+    s.label = std::move(label);
+    s.type = ParamType::Matrix;
+    s.min = 1.0;
+    s.max = std::max(1, maxSize);
+    s.def = std::clamp(defSize, 1, std::max(1, maxSize));
+    s.presets = std::move(presets);
+    return s;
+}
+
+namespace {
+
+/// Límite de los elementos de una matriz: suficiente para cualquier núcleo y sin desbordar.
+const double kMatrixLimit = 1.0e6;
+
+/// Escribe en `out` una matriz válida a partir de `values` (o la identidad por defecto).
+void sanitizeMatrix(const ParamSpec& s, const ParamValues& values, ParamValues& out) {
+    auto read = [&](const std::string& k, double def) {
+        auto it = values.find(k);
+        return (it != values.end() && std::isfinite(it->second)) ? it->second : def;
+    };
+    const int rows = static_cast<int>(std::round(std::clamp(read(s.key + ".rows", s.def), s.min, s.max)));
+    const int cols = static_cast<int>(std::round(std::clamp(read(s.key + ".cols", s.def), s.min, s.max)));
+    out[s.key + ".rows"] = rows;
+    out[s.key + ".cols"] = cols;
+    const int center = (rows / 2) * cols + cols / 2;
+    for (int i = 0; i < rows * cols; ++i) {
+        const double def = (i == center) ? 1.0 : 0.0;
+        out[s.key + "." + std::to_string(i)] = std::clamp(read(s.key + "." + std::to_string(i), def), -kMatrixLimit, kMatrixLimit);
+    }
+}
+
+} // namespace
+
 ParamValues defaultValues(const std::vector<ParamSpec>& specs) {
     ParamValues values;
     for (const ParamSpec& s : specs) {
         if (s.type == ParamType::Point) {
             values[s.key + ".x"] = s.def;
             values[s.key + ".y"] = s.def;
+        } else if (s.type == ParamType::Matrix) {
+            sanitizeMatrix(s, {}, values);
         } else {
             values[s.key] = s.def;
         }
@@ -94,6 +133,10 @@ ParamValues sanitize(const std::vector<ParamSpec>& specs, const ParamValues& val
             }
             continue;
         }
+        if (s.type == ParamType::Matrix) {
+            sanitizeMatrix(s, values, out);
+            continue;
+        }
         auto it = values.find(s.key);
         double v = (it != values.end() && std::isfinite(it->second)) ? it->second : s.def;
         switch (s.type) {
@@ -105,7 +148,8 @@ ParamValues sanitize(const std::vector<ParamSpec>& specs, const ParamValues& val
                 v = std::round(std::clamp(v, s.min, s.max));
                 break;
             case ParamType::Double:
-            case ParamType::Point: // ya tratado arriba
+            case ParamType::Point:  // ya tratado arriba
+            case ParamType::Matrix: // ya tratado arriba
                 v = std::clamp(v, s.min, s.max);
                 break;
         }
@@ -125,6 +169,14 @@ int getInt(const ParamValues& values, const std::string& key) {
 
 bool getBool(const ParamValues& values, const std::string& key) {
     return getReal(values, key) != 0.0;
+}
+
+std::vector<double> getMatrix(const ParamValues& values, const std::string& key, int& rows, int& cols) {
+    rows = std::max(1, getInt(values, key + ".rows"));
+    cols = std::max(1, getInt(values, key + ".cols"));
+    std::vector<double> m(static_cast<std::size_t>(rows) * cols);
+    for (std::size_t i = 0; i < m.size(); ++i) m[i] = getReal(values, key + "." + std::to_string(i));
+    return m;
 }
 
 std::string formatNumber(double value) {

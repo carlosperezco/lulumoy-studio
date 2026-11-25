@@ -180,7 +180,11 @@ PAGES.append({
     'params': {
         'level': L('p, de 0 a 100 %.', 'p, from 0 to 100 %.', 'p, da 0 a 100 %.'),
         'type': L('Regla de la tabla anterior.', 'Rule from the table above.', 'Regola della tabella sopra.'),
+        'method': L('Manual usa p; Automático (Otsu) calcula T a partir del histograma de la luminancia e ignora p.',
+                    'Manual uses p; Automatic (Otsu) computes T from the luminance histogram and ignores p.',
+                    "Manuale usa p; Automatico (Otsu) calcola T dall'istogramma della luminanza e ignora p."),
     },
+    'see': ['filter.adaptive_threshold', 'histogram'],
 })
 
 # --------------------------------------------------------------------------- brillo / contraste

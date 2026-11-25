@@ -4,6 +4,29 @@ All notable changes to Lulumoy Studio are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+- Convolution filter with a user-defined kernel of up to 15×15, typed in a table, with 19
+  presets (Gaussian, sharpen, Laplacian, Sobel, Prewitt, Scharr, emboss, motion...),
+  normalization by the kernel sum, strict convolution, absolute value, offset and border mode.
+- Adaptive threshold (uniform or Gaussian local mean), on 8 and 16 bits and per channel.
+- Automatic threshold level with Otsu's method in the Threshold filter.
+- Edit > Channels: extract a channel, invert channels, gain and offset per channel,
+  reorder channels.
+- File > Save channels separately: writes R, G, B (and alpha) as grayscale images.
+- "Apply to channels" boxes in the filter dialogs, to filter a single color layer; saved in
+  the chain as `channels`.
+- View > Histogram (Ctrl+H): histogram per channel, linear or logarithmic, with minimum,
+  maximum, mean, standard deviation and median.
+- Math guide pages for the new operations and the histogram.
+- `ParamSpec::matrix` parameter type and `Operation::channelWise()` for modules.
+
+### Changed
+- Builds with OpenCV 4 and OpenCV 5 (in OpenCV 5 the `geometry` module is also linked).
+- The chain view shows matrices as tables and the channel selection by name.
+- README and website: donation link (Buy Me a Coffee) and updated credits.
+
 ## 1.0.0 - 2026-11-22
 
 First public release.

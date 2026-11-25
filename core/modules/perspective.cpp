@@ -14,7 +14,7 @@
 #include <cmath>
 #include <string>
 
-#include <opencv2/imgproc.hpp>
+#include "cvcore/opencv_geometry.h" // imgproc y, con OpenCV 5, geometry
 
 #include "cvcore/error.h"
 #include "cvcore/registry.h"

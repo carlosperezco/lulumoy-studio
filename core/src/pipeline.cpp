@@ -4,10 +4,10 @@
  */
 #include "cvcore/pipeline.h"
 
-#include <exception>
 #include <fstream>
 #include <sstream>
 
+#include "cvcore/channels.h"
 #include "cvcore/error.h"
 #include "cvcore/image_io.h"
 #include "cvcore/registry.h"
@@ -31,16 +31,7 @@ cv::Mat Pipeline::run(const cv::Mat& input) const {
     for (const Step& step : steps_) {
         const Operation* op = Registry::instance().find(step.opId);
         if (!op) throw Error("unknown_operation", "Unknown operation", step.opId);
-        cv::Mat result;
-        try {
-            result = op->apply(image, sanitize(op->params(), step.params));
-        } catch (const Error&) {
-            throw;
-        } catch (const std::exception& e) {
-            throw Error("operation_failed", "The operation failed", step.opId + " - " + e.what());
-        }
-        if (result.empty()) throw Error("operation_failed", "The operation failed", step.opId);
-        image = result;
+        image = applyStep(*op, image, step.params);
     }
     return image;
 }

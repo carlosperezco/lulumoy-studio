@@ -7,6 +7,7 @@
 
 #include <opencv2/imgproc.hpp>
 
+#include "cvcore/histogram.h"
 #include "cvcore/image_io.h"
 #include "cvcore/registry.h"
 
@@ -21,6 +22,7 @@ public:
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Sharpen"; }
     int order() const override { return 50; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {
             ParamSpec::real("amount", "Amount", 1.0, 0.0, 5.0, 0.1),
@@ -65,27 +67,39 @@ public:
     }
 };
 
-/// Umbral (cv::threshold). El nivel se da en % para que sirva en 8 y 16 bits.
+/**
+ * @brief Umbral (cv::threshold). El nivel se da en % para que sirva en 8 y 16 bits.
+ *
+ * Con el método "Otsu" el nivel se calcula automáticamente sobre la luminancia
+ * de la imagen (cvcore::otsuLevel, mismo criterio que THRESH_OTSU de OpenCV,
+ * pero también en 16 bits y en color) y se aplica a todos los canales.
+ */
 class Threshold final : public Operation {
 public:
     std::string id() const override { return "filter.threshold"; }
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Threshold"; }
     int order() const override { return 70; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {
             ParamSpec::real("level", "Level (%)", 50.0, 0.0, 100.0, 1.0),
             ParamSpec::choice("type", "Type",
                               {"Binary", "Binary inverted", "Truncate", "To zero", "To zero inverted"}, 0),
+            ParamSpec::choice("method", "Level", {"Manual", "Automatic (Otsu)"}, 0),
         };
     }
     cv::Mat apply(const cv::Mat& in, const ParamValues& p) const override {
         static const int kTypes[] = {cv::THRESH_BINARY, cv::THRESH_BINARY_INV, cv::THRESH_TRUNC,
                                      cv::THRESH_TOZERO, cv::THRESH_TOZERO_INV};
         const double top = maxValue(in);
+        double level = getReal(p, "level") / 100.0 * top;
+        if (getInt(p, "method") == 1) {
+            const Histogram h = computeHistogram(in.channels() == 1 ? in : toGray(in));
+            level = otsuLevel(h.counts[0]);
+        }
         cv::Mat out;
-        cv::threshold(in, out, getReal(p, "level") / 100.0 * top, top,
-                      kTypes[std::clamp(getInt(p, "type"), 0, 4)]);
+        cv::threshold(in, out, level, top, kTypes[std::clamp(getInt(p, "type"), 0, 4)]);
         return out;
     }
 };
@@ -97,6 +111,7 @@ public:
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Brightness / contrast"; }
     int order() const override { return 80; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {
             ParamSpec::real("brightness", "Brightness (% of range)", 0.0, -100.0, 100.0, 1.0),
@@ -117,6 +132,7 @@ public:
     std::string menu() const override { return "edit/filters"; }
     std::string label() const override { return "Morphology"; }
     int order() const override { return 90; }
+    bool channelWise() const override { return true; }
     std::vector<ParamSpec> params() const override {
         return {
             ParamSpec::choice("operation", "Operation", {"Erode", "Dilate", "Open", "Close", "Gradient"}, 0),

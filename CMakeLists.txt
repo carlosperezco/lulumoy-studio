@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 # Versión de Lulumoy Studio (MAYOR.MENOR.PARCHE). Es el único lugar donde se cambia:
 # de aquí salen el "Acerca de", "lulumoy --version", el nombre del instalador,
 # las propiedades del .exe y la documentación. Ver "Versiones" en el README.
-project(lulumoy VERSION 1.0.0 LANGUAGES CXX)
+project(lulumoy VERSION 1.1.0 LANGUAGES CXX)
 
 # ---------------------------------------------------------------------------
 # Opciones generales
@@ -36,7 +36,15 @@ endif()
 # ---------------------------------------------------------------------------
 # Dependencias: solo OpenCV y GTK 3
 # ---------------------------------------------------------------------------
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
+set(LULUMOY_OPENCV_MODULES core imgproc imgcodecs)
+find_package(OpenCV REQUIRED COMPONENTS ${LULUMOY_OPENCV_MODULES})
+if(OpenCV_VERSION_MAJOR GREATER_EQUAL 5)
+    # OpenCV 5 movió los contornos y el cálculo de transformaciones al módulo
+    # geometry (ver core/include/cvcore/opencv_geometry.h).
+    list(APPEND LULUMOY_OPENCV_MODULES geometry)
+    find_package(OpenCV REQUIRED COMPONENTS ${LULUMOY_OPENCV_MODULES})
+endif()
+message(STATUS "OpenCV ${OpenCV_VERSION}: ${LULUMOY_OPENCV_MODULES}")
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
 
@@ -50,6 +58,8 @@ pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
 file(GLOB CVCORE_MODULES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/core/modules/*.cpp)
 
 add_library(cvcore SHARED
+    core/src/channels.cpp
+    core/src/histogram.cpp
     core/src/image_info.cpp
     core/src/image_io.cpp
     core/src/params.cpp
@@ -71,6 +81,7 @@ add_library(cvgui STATIC
     gui/src/kvfile.cpp
     gui/src/main_window.cpp
     gui/src/param_dialog.cpp
+    gui/src/histogram_window.cpp
     gui/src/image_view.cpp
     gui/src/param_editor.cpp
     gui/src/properties_dialog.cpp
