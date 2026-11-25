@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Adaptive threshold · Lulumoy Studio</title>
+<style>
+:root { color-scheme: light dark; --acento: #2e7d32; --suave: #f3f8ee; --borde: #cfe3c0; }
+@media (prefers-color-scheme: dark) { :root { --acento: #8bd450; --suave: #1e261a; --borde: #3a4a30; } }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, sans-serif; line-height: 1.55;
+       max-width: 860px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+header { display: flex; align-items: center; gap: .75rem; border-bottom: 2px solid var(--acento); padding-bottom: .5rem; }
+header img { width: 44px; height: 44px; }
+header .marca { font-weight: 600; color: var(--acento); }
+nav { margin: .75rem 0 1.25rem; font-size: .95rem; }
+a { color: var(--acento); }
+h1 { font-size: 1.6rem; margin: 1rem 0 .5rem; }
+h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
+figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
+figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
+figcaption { font-size: .95rem; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
+th { color: var(--acento); }
+td:first-child { width: 34%; font-weight: 600; }
+.nota { border-left: 4px solid var(--acento); padding: .3rem .8rem; background: var(--suave); }
+ul.indice { columns: 2; padding-left: 1.2rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
+</style>
+</head>
+<body>
+<header><img src="../../assets/lulumoy_icon.png" alt=""/><span class="marca">Lulumoy Studio · Mathematical guide</span></header>
+<nav><a href="index.html">← Contents</a></nav>
+<h1>Adaptive threshold</h1>
+<p>A different threshold for each pixel, computed from its neighbourhood. It works better than a fixed threshold under uneven lighting (photographed documents, shadows).</p>
+<figure><math display="block"><mrow><mrow><mi>T</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mi>μ</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>−</mo><mi>C</mi><mo>,</mo><mspace width="1em"/><mi>C</mi><mo>=</mo><mfrac><mi>c</mi><mn>100</mn></mfrac><mo>·</mo><mi>M</mi></mrow></math><figcaption>μ(x, y) is the local mean in a b×b window centred on (x, y).</figcaption></figure>
+<figure><math display="block"><mrow><mrow><msup><mi>I</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mi>M</mi></mtd><mtd><mspace width="1em"/><mrow><mtext>si / if / se </mtext><mrow><mi>I</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>&gt;</mo><mrow><mi>T</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mspace width="1em"/><mtext>si no / otherwise / altrimenti</mtext></mtd></mtr></mtable></mrow></mrow></math><figcaption>With "Invert", 0 and M are swapped.</figcaption></figure>
+<figure><math display="block"><mrow><mrow><mi>μ</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mn>1</mn><msup><mi>b</mi><mn>2</mn></msup></mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mrow><mo>−</mo><mi>r</mi></mrow></mrow><mi>r</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mrow><mo>−</mo><mi>r</mi></mrow></mrow><mi>r</mi></munderover></mrow><mrow><mi>I</mi><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>j</mi></mrow><mo>,</mo><mrow><mi>y</mi><mo>+</mo><mi>i</mi></mrow><mo>)</mo></mrow></mrow><mo>,</mo><mspace width="1em"/><mi>r</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mrow></math><figcaption>Uniform mean. It is computed with running sums along rows and columns, so the time does not depend on the window size. At the borders the last pixel is repeated.</figcaption></figure>
+<p>With the Gaussian mean, μ is the result of a Gaussian blur of side b and σ = 0.3((b − 1)/2 − 1) + 0.8, so nearby neighbours weigh more.</p>
+<h2>Parameters</h2><table><thead><tr><th>Parameter</th><th>Meaning</th></tr></thead><tbody><tr><td>Local mean</td><td>Uniform or Gaussian mean.</td></tr><tr><td>Window size (px, odd)</td><td>b, side of the window (odd). It should be larger than the details to separate from the background, such as the thickness of the letters.</td></tr><tr><td>Constant C (% of range)</td><td>c, constant C in % of M. Positive values turn nearly uniform areas white and reduce noise; negative values do the opposite.</td></tr><tr><td>Invert</td><td>Dark objects in white on a black background.</td></tr></tbody></table>
+<p class="nota"><b>Note:</b> Equivalent to <code>cv::adaptiveThreshold</code>, but it also works in 16 bits and on each colour channel, and it does not round the mean: in 8 bits about 1 % of the pixels, those right at the limit, may differ.</p>
+<p>See also: <a href="filter.threshold.html">Threshold</a>, <a href="histogram.html">Histogram</a></p>
+<footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Umbral adaptativo · Lulumoy Studio</title>
+<style>
+:root { color-scheme: light dark; --acento: #2e7d32; --suave: #f3f8ee; --borde: #cfe3c0; }
+@media (prefers-color-scheme: dark) { :root { --acento: #8bd450; --suave: #1e261a; --borde: #3a4a30; } }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, sans-serif; line-height: 1.55;
+       max-width: 860px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+header { display: flex; align-items: center; gap: .75rem; border-bottom: 2px solid var(--acento); padding-bottom: .5rem; }
+header img { width: 44px; height: 44px; }
+header .marca { font-weight: 600; color: var(--acento); }
+nav { margin: .75rem 0 1.25rem; font-size: .95rem; }
+a { color: var(--acento); }
+h1 { font-size: 1.6rem; margin: 1rem 0 .5rem; }
+h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
+figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
+figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
+figcaption { font-size: .95rem; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
+th { color: var(--acento); }
+td:first-child { width: 34%; font-weight: 600; }
+.nota { border-left: 4px solid var(--acento); padding: .3rem .8rem; background: var(--suave); }
+ul.indice { columns: 2; padding-left: 1.2rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
+</style>
+</head>
+<body>
+<header><img src="../../assets/lulumoy_icon.png" alt=""/><span class="marca">Lulumoy Studio · Guía matemática</span></header>
+<nav><a href="index.html">← Índice</a></nav>
+<h1>Umbral adaptativo</h1>
+<p>Umbral distinto para cada píxel, calculado a partir de su entorno. Funciona mejor que un umbral fijo con iluminación desigual (documentos fotografiados, sombras).</p>
+<figure><math display="block"><mrow><mrow><mi>T</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mi>μ</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>−</mo><mi>C</mi><mo>,</mo><mspace width="1em"/><mi>C</mi><mo>=</mo><mfrac><mi>c</mi><mn>100</mn></mfrac><mo>·</mo><mi>M</mi></mrow></math><figcaption>μ(x, y) es la media local en una ventana de b×b píxeles centrada en (x, y).</figcaption></figure>
+<figure><math display="block"><mrow><mrow><msup><mi>I</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mi>M</mi></mtd><mtd><mspace width="1em"/><mrow><mtext>si / if / se </mtext><mrow><mi>I</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>&gt;</mo><mrow><mi>T</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mspace width="1em"/><mtext>si no / otherwise / altrimenti</mtext></mtd></mtr></mtable></mrow></mrow></math><figcaption>Con «Invertir» se intercambian 0 y M.</figcaption></figure>
+<figure><math display="block"><mrow><mrow><mi>μ</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mfrac><mn>1</mn><msup><mi>b</mi><mn>2</mn></msup></mfrac><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mrow><mo>−</mo><mi>r</mi></mrow></mrow><mi>r</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mrow><mo>−</mo><mi>r</mi></mrow></mrow><mi>r</mi></munderover></mrow><mrow><mi>I</mi><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>j</mi></mrow><mo>,</mo><mrow><mi>y</mi><mo>+</mo><mi>i</mi></mrow><mo>)</mo></mrow></mrow><mo>,</mo><mspace width="1em"/><mi>r</mi><mo>=</mo><mfrac><mrow><mi>b</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mrow></math><figcaption>Media uniforme. Se calcula con sumas deslizantes por filas y columnas, así que el tiempo no depende del tamaño de la ventana. En los bordes se repite el último píxel.</figcaption></figure>
+<p>Con la media gaussiana, μ es el resultado de un desenfoque gaussiano de lado b y σ = 0,3((b − 1)/2 − 1) + 0,8, de modo que los vecinos cercanos pesan más.</p>
+<h2>Parámetros</h2><table><thead><tr><th>Parámetro</th><th>Significado</th></tr></thead><tbody><tr><td>Media local</td><td>Media uniforme o gaussiana.</td></tr><tr><td>Tamaño de la ventana (px, impar)</td><td>b, lado de la ventana (impar). Debe ser mayor que los detalles que se quieren separar del fondo, por ejemplo el grosor de las letras.</td></tr><tr><td>Constante C (% del rango)</td><td>c, constante C en % de M. Valores positivos dejan en blanco las zonas casi uniformes y reducen el ruido; valores negativos hacen lo contrario.</td></tr><tr><td>Invertir</td><td>Objetos oscuros en blanco sobre fondo negro.</td></tr></tbody></table>
+<p class="nota"><b>Nota:</b> Equivale a <code>cv::adaptiveThreshold</code>, pero trabaja también en 16 bits y en cada canal de color, y no redondea la media: en 8 bits alrededor del 1 % de los píxeles, los que quedan justo en el límite, pueden diferir.</p>
+<p>Véase también: <a href="filter.threshold.html">Umbral</a>, <a href="histogram.html">Histograma</a></p>
+<footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
+</body>
+</html>

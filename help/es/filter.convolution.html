@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Convolución (núcleo personalizado) · Lulumoy Studio</title>
+<style>
+:root { color-scheme: light dark; --acento: #2e7d32; --suave: #f3f8ee; --borde: #cfe3c0; }
+@media (prefers-color-scheme: dark) { :root { --acento: #8bd450; --suave: #1e261a; --borde: #3a4a30; } }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, sans-serif; line-height: 1.55;
+       max-width: 860px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+header { display: flex; align-items: center; gap: .75rem; border-bottom: 2px solid var(--acento); padding-bottom: .5rem; }
+header img { width: 44px; height: 44px; }
+header .marca { font-weight: 600; color: var(--acento); }
+nav { margin: .75rem 0 1.25rem; font-size: .95rem; }
+a { color: var(--acento); }
+h1 { font-size: 1.6rem; margin: 1rem 0 .5rem; }
+h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
+figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
+figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
+figcaption { font-size: .95rem; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
+th { color: var(--acento); }
+td:first-child { width: 34%; font-weight: 600; }
+.nota { border-left: 4px solid var(--acento); padding: .3rem .8rem; background: var(--suave); }
+ul.indice { columns: 2; padding-left: 1.2rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
+</style>
+</head>
+<body>
+<header><img src="../../assets/lulumoy_icon.png" alt=""/><span class="marca">Lulumoy Studio · Guía matemática</span></header>
+<nav><a href="index.html">← Índice</a></nav>
+<h1>Convolución (núcleo personalizado)</h1>
+<p>Filtro lineal con un núcleo K de tamaño m×n que define el usuario (hasta 15×15). Cada píxel se sustituye por la suma de sus vecinos ponderada con los valores de K. La lista «Predefinido» carga núcleos conocidos, que después se pueden editar.</p>
+<figure><math display="block"><mrow><mrow><msup><mi>I</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><mi mathvariant="normal">sat</mi><mrow><mo>(</mo><mi>s</mi><mo>·</mo><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover></mrow><mrow><mi>K</mi><mrow><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></mrow></mrow><mo>·</mo><mrow><mi>I</mi><mrow><mo>(</mo><mrow><mi>x</mi><mo>+</mo><mi>j</mi><mo>−</mo><msub><mi>a</mi><mi>x</mi></msub></mrow><mo>,</mo><mrow><mi>y</mi><mo>+</mo><mi>i</mi><mo>−</mo><msub><mi>a</mi><mi>y</mi></msub></mrow><mo>)</mo></mrow></mrow><mo>+</mo><mi>d</mi><mo>)</mo></mrow></mrow></math><figcaption>Correlación, como en <code>cv::filter2D</code>: (a<sub>x</sub>, a<sub>y</sub>) = (⌊n/2⌋, ⌊m/2⌋) es el centro del núcleo, s el factor de normalización y d el desplazamiento. sat() redondea y recorta a [0, M].</figcaption></figure>
+<figure><math display="block"><mrow><mi>s</mi><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><mfrac><mn>1</mn><mrow><mo>∑</mo><mi>K</mi></mrow></mfrac></mtd><mtd><mspace width="1em"/><mtext>si / if / se ∑K ≠ 0</mtext></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mspace width="1em"/><mtext>si no / otherwise / altrimenti</mtext></mtd></mtr></mtable></mrow><mo>,</mo><mspace width="1.5em"/><mi>d</mi><mo>=</mo><mfrac><mi>p</mi><mn>100</mn></mfrac><mo>·</mo><mi>M</mi></mrow></math><figcaption>Con «Dividir por la suma» activado, un núcleo de suavizado conserva el brillo medio. Los núcleos de suma 0 (Laplaciano, Sobel, Prewitt, Scharr) no se normalizan.</figcaption></figure>
+<figure><math display="block"><mrow><msub><mi>K</mi><mi>conv</mi></msub><mrow><mo>(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo>)</mo></mrow><mo>=</mo><mrow><mi>K</mi><mrow><mo>(</mo><mrow><mi>m</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi></mrow><mo>,</mo><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>j</mi></mrow><mo>)</mo></mrow></mrow></mrow></math><figcaption>La convolución en sentido estricto gira el núcleo 180°. Solo cambia el resultado en núcleos no simétricos (Sobel, relieve, movimiento): por ejemplo, Sobel X pasa a dar positivos en los bordes que oscurecen hacia la derecha.</figcaption></figure>
+<h2>Núcleos predefinidos</h2>
+<figure><math display="block"><mrow><msub><mi>K</mi><mtext>Gauss</mtext></msub><mo>=</mo><mfrac><mn>1</mn><mn>16</mn></mfrac><mrow><mo>[</mo><mtable><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>2</mn></mtd><mtd><mn>4</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><mi>δ</mi><mo>−</mo><msub><mi>K</mi><mtext>Laplace</mtext></msub><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>−1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd><mtd><mn>5</mn></mtd><mtd><mn>−1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>−1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>K</mi><mtext>Laplace</mtext></msub><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr><mtr><mtd><mn>1</mn></mtd><mtd><mn>−4</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>0</mn></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math><figcaption>Gaussiano (coeficientes binomiales; el 5×5 usa 1 4 6 4 1), realce de nitidez (δ es el impulso unidad, el núcleo identidad) y Laplaciano de 4 vecinos. La variante de 8 vecinos tiene −8 en el centro.</figcaption></figure>
+<figure><math display="block"><mrow><msub><mi>K</mi><mtext>Sobel x</mtext></msub><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>−1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>−2</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>K</mi><mtext>Prewitt x</mtext></msub><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>−1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>−1</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>,</mo><mspace width="1em"/><msub><mi>K</mi><mtext>Scharr x</mtext></msub><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>−3</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mn>−10</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>10</mn></mtd></mtr><mtr><mtd><mn>−3</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>3</mn></mtd></mtr></mtable><mo>]</mo></mrow></mrow></math><figcaption>Derivadas horizontales (bordes verticales). Las versiones «y» son las traspuestas. Como dan valores negativos, conviene activar «Valor absoluto» o un desplazamiento del 50 %.</figcaption></figure>
+<h2>Parámetros</h2><table><thead><tr><th>Parámetro</th><th>Significado</th></tr></thead><tbody><tr><td>Núcleo</td><td>K: tamaño m×n (de 1 a 15, no hace falta que sea impar ni cuadrado) y valores. Se admite la coma decimal; una casilla vacía vale 0. Al cambiar el tamaño, los valores se conservan centrados.</td></tr><tr><td>Dividir por la suma del núcleo</td><td>Usa s = 1/∑K cuando la suma no es 0.</td></tr><tr><td>Girar el núcleo 180° (convolución estricta)</td><td>Gira K 180° (convolución estricta en lugar de correlación).</td></tr><tr><td>Valor absoluto del resultado</td><td>Toma |·| de la suma antes de sumar d y recortar: los bordes en ambos sentidos quedan claros.</td></tr><tr><td>Desplazamiento (% del rango)</td><td>p, desplazamiento d en % de M. Con 50 % el valor 0 queda en gris medio.</td></tr><tr><td>Borde</td><td>Cómo se completan los píxeles que caen fuera de la imagen (el esquema muestra el borde izquierdo).</td></tr></tbody></table>
+<p class="nota"><b>Nota:</b> OpenCV usa la transformada de Fourier automáticamente con núcleos grandes, así que un 15×15 no es mucho más lento que uno pequeño.</p>
+<p>Véase también: <a href="filter.gaussian.html">Desenfoque gaussiano</a>, <a href="filter.box.html">Desenfoque de media</a>, <a href="filter.sharpen.html">Enfocar</a></p>
+<footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
+</body>
+</html>

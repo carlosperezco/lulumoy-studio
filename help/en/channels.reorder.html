@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Reorder channels · Lulumoy Studio</title>
+<style>
+:root { color-scheme: light dark; --acento: #2e7d32; --suave: #f3f8ee; --borde: #cfe3c0; }
+@media (prefers-color-scheme: dark) { :root { --acento: #8bd450; --suave: #1e261a; --borde: #3a4a30; } }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, sans-serif; line-height: 1.55;
+       max-width: 860px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+header { display: flex; align-items: center; gap: .75rem; border-bottom: 2px solid var(--acento); padding-bottom: .5rem; }
+header img { width: 44px; height: 44px; }
+header .marca { font-weight: 600; color: var(--acento); }
+nav { margin: .75rem 0 1.25rem; font-size: .95rem; }
+a { color: var(--acento); }
+h1 { font-size: 1.6rem; margin: 1rem 0 .5rem; }
+h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
+figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
+figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
+figcaption { font-size: .95rem; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
+th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
+th { color: var(--acento); }
+td:first-child { width: 34%; font-weight: 600; }
+.nota { border-left: 4px solid var(--acento); padding: .3rem .8rem; background: var(--suave); }
+ul.indice { columns: 2; padding-left: 1.2rem; }
+footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
+</style>
+</head>
+<body>
+<header><img src="../../assets/lulumoy_icon.png" alt=""/><span class="marca">Lulumoy Studio · Mathematical guide</span></header>
+<nav><a href="index.html">← Contents</a></nav>
+<h1>Reorder channels</h1>
+<p>Each output channel takes the value of an input channel, or a constant. It can swap channels (RGB → BGR), duplicate them or blank them.</p>
+<figure><math display="block"><mrow><msub><msup><mi>I</mi><mo>′</mo></msup><mi>c</mi></msub><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><msub><mi>I</mi><msub><mi>f</mi><mi>c</mi></msub></msub></mtd><mtd><mspace width="1em"/><mrow><mtext>si / if / se </mtext><msub><mi>f</mi><mi>c</mi></msub><mo>∈</mo><mrow><mo>{</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo>}</mo></mrow></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mspace width="1em"/><mtext>Cero / Zero</mtext></mtd></mtr><mtr><mtd><mi>M</mi></mtd><mtd><mspace width="1em"/><mtext>Máximo / Maximum / Massimo</mtext></mtd></mtr></mtable></mrow></mrow></math><figcaption>Examples: R←R, G←Zero, B←Zero keeps only red; R←G, G←G, B←G shows green as gray without changing the format. Alpha does not change.</figcaption></figure>
+<h2>Parameters</h2><table><thead><tr><th>Parameter</th><th>Meaning</th></tr></thead><tbody><tr><td>Red output, taken from</td><td>f<sub>R</sub>.</td></tr><tr><td>Green output, taken from</td><td>f<sub>G</sub>.</td></tr><tr><td>Blue output, taken from</td><td>f<sub>B</sub>.</td></tr></tbody></table>
+<p>See also: <a href="channels.extract.html">Extract channel</a></p>
+<footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
+</body>
+</html>
