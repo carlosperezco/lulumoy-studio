@@ -185,6 +185,7 @@ PAGES.append({
                     "Manuale usa p; Automatico (Otsu) calcola T dall'istogramma della luminanza e ignora p."),
     },
     'see': ['filter.adaptive_threshold', 'histogram'],
+    'refs': ['otsu', 'ocv_threshold', 'gonzalez'],
 })
 
 # --------------------------------------------------------------------------- brillo / contraste

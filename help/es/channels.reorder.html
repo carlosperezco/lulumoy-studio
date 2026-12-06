@@ -19,6 +19,7 @@ h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
 figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
 figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
 figcaption { font-size: .95rem; }
+ol.refs { font-size: .9rem; } ol.refs li { margin: .25rem 0; }
 table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
 th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
 th { color: var(--acento); }
@@ -35,7 +36,9 @@ footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
 <p>Cada canal de salida toma el valor de un canal de entrada, o una constante. Permite intercambiar canales (RGB → BGR), duplicarlos o anularlos.</p>
 <figure><math display="block"><mrow><msub><msup><mi>I</mi><mo>′</mo></msup><mi>c</mi></msub><mo>=</mo><mrow><mo>{</mo><mtable columnalign="left left"><mtr><mtd><msub><mi>I</mi><msub><mi>f</mi><mi>c</mi></msub></msub></mtd><mtd><mspace width="1em"/><mrow><mtext>si / if / se </mtext><msub><mi>f</mi><mi>c</mi></msub><mo>∈</mo><mrow><mo>{</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo>}</mo></mrow></mrow></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mspace width="1em"/><mtext>Cero / Zero</mtext></mtd></mtr><mtr><mtd><mi>M</mi></mtd><mtd><mspace width="1em"/><mtext>Máximo / Maximum / Massimo</mtext></mtd></mtr></mtable></mrow></mrow></math><figcaption>Ejemplos: R←R, G←Cero, B←Cero deja solo el rojo; R←G, G←G, B←G pasa el verde a grises sin cambiar el formato. El alfa no cambia.</figcaption></figure>
 <h2>Parámetros</h2><table><thead><tr><th>Parámetro</th><th>Significado</th></tr></thead><tbody><tr><td>Rojo de salida, tomado de</td><td>f<sub>R</sub>.</td></tr><tr><td>Verde de salida, tomado de</td><td>f<sub>G</sub>.</td></tr><tr><td>Azul de salida, tomado de</td><td>f<sub>B</sub>.</td></tr></tbody></table>
+<p class="nota"><b>Nota:</b> OpenCV guarda los píxeles en memoria en el orden B, G, R; Lulumoy muestra siempre los nombres R, G y B y hace la conversión por usted.</p>
 <p>Véase también: <a href="channels.extract.html">Extraer canal</a></p>
+<h2>Referencias</h2><ol class="refs"><li>J. C. Maxwell. "On the theory of three primary colours." <i>Proceedings of the Royal Institution of Great Britain</i>, 3:370–374, 1861.</li><li>R. C. Gonzalez, R. E. Woods. <i>Digital Image Processing</i>, 4th ed. Pearson, 2018.</li></ol>
 <footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
 </body>
 </html>

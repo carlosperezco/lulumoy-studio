@@ -19,6 +19,7 @@ h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
 figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
 figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
 figcaption { font-size: .95rem; }
+ol.refs { font-size: .9rem; } ol.refs li { margin: .25rem 0; }
 table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
 th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
 th { color: var(--acento); }
@@ -36,7 +37,9 @@ footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
 <figure><math display="block"><mrow><mrow><msub><mi>h</mi><mi>c</mi></msub><mrow><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mo>|</mo><mrow><mo>{</mo><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mo>:</mo><msub><mi>I</mi><mi>c</mi></msub><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mo>=</mo><mi>v</mi><mo>}</mo></mrow><mo>|</mo></mrow><mo>,</mo><mspace width="1em"/><mi>v</mi><mo>=</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>M</mi></mrow></math><figcaption>El recuento es exacto: 256 niveles en 8 bits y 65536 en 16 bits. En 16 bits el gráfico agrupa los niveles en 256 barras, pero las estadísticas usan todos.</figcaption></figure>
 <figure><math display="block"><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><mi>M</mi></munderover><mi>v</mi><mrow><mi>h</mi><mrow><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mrow><mo>,</mo><mspace width="1em"/><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><mi>M</mi></munderover><msup><mi>v</mi><mn>2</mn></msup><mrow><mi>h</mi><mrow><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mrow><mo>−</mo><msup><mi>μ</mi><mn>2</mn></msup></mrow></math><figcaption>Media y desviación típica (de la población) con N = W·H píxeles. La mediana es el menor nivel cuyo recuento acumulado llega a ⌈N/2⌉.</figcaption></figure>
 <p>La escala logarítmica dibuja log(1 + h) y hace visibles los niveles con pocos píxeles. Las casillas R, G y B ocultan o muestran cada curva; en grises hay una sola.</p>
+<p><b>Historia.</b> La palabra «histograma» la introdujo el estadístico Karl Pearson en sus clases de 1891 y la publicó en 1895. En imagen digital es la herramienta básica para leer la exposición y el contraste: una imagen oscura acumula los recuentos a la izquierda, una sobreexpuesta a la derecha, y un histograma con dos picos separados indica que un umbral (por ejemplo el de Otsu) separará bien objeto y fondo.</p>
 <p>Véase también: <a href="filter.threshold.html">Umbral</a>, <a href="channels.levels.html">Ganancia y desplazamiento por canal</a></p>
+<h2>Referencias</h2><ol class="refs"><li>K. Pearson. "Contributions to the mathematical theory of evolution. II. Skew variation in homogeneous material." <i>Philosophical Transactions of the Royal Society of London A</i>, 186:343–414, 1895.</li><li>N. Otsu. "A threshold selection method from gray-level histograms." <i>IEEE Transactions on Systems, Man, and Cybernetics</i>, 9(1):62–66, 1979.</li><li>R. C. Gonzalez, R. E. Woods. <i>Digital Image Processing</i>, 4th ed. Pearson, 2018.</li></ol>
 <footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
 </body>
 </html>

@@ -19,6 +19,7 @@ h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
 figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
 figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
 figcaption { font-size: .95rem; }
+ol.refs { font-size: .9rem; } ol.refs li { margin: .25rem 0; }
 table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
 th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
 th { color: var(--acento); }
@@ -36,7 +37,9 @@ footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
 <figure><math display="block"><mrow><msub><msup><mi>I</mi><mo>′</mo></msup><mi>c</mi></msub><mo>=</mo><mi mathvariant="normal">sat</mi><mrow><mo>(</mo><msub><mi>g</mi><mi>c</mi></msub><mo>·</mo><msub><mi>I</mi><mi>c</mi></msub><mo>+</mo><mfrac><msub><mi>o</mi><mi>c</mi></msub><mn>100</mn></mfrac><mo>·</mo><mi>M</mi><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/><mi>c</mi><mo>∈</mo><mrow><mo>{</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo>}</mo></mrow></mrow></math><figcaption>Si applica con una tabella di consultazione (LUT) per canale: 256 valori a 8 bit, 65536 a 16 bit. L'alfa non cambia.</figcaption></figure>
 <figure><math display="block"><mrow><msub><mi>g</mi><mi>c</mi></msub><mo>=</mo><mfrac><mi>m̄</mi><msub><mi>m̄</mi><mi>c</mi></msub></mfrac></mrow></math><figcaption>Bilanciamento del bianco «mondo grigio»: con m̄<sub>c</sub> la media del canale (finestra Istogramma) e m̄ la media dei tre, questi guadagni uguagliano le medie.</figcaption></figure>
 <h2>Parametri</h2><table><thead><tr><th>Parametro</th><th>Significato</th></tr></thead><tbody><tr><td>Rosso: guadagno</td><td>g<sub>R</sub>, da 0 a 8.</td></tr><tr><td>Rosso: spostamento (% della gamma)</td><td>o<sub>R</sub>, da −100 a 100 %.</td></tr><tr><td>Verde: guadagno</td><td>g<sub>G</sub>.</td></tr><tr><td>Verde: spostamento (% della gamma)</td><td>o<sub>G</sub>.</td></tr><tr><td>Blu: guadagno</td><td>g<sub>B</sub>.</td></tr><tr><td>Blu: spostamento (% della gamma)</td><td>o<sub>B</sub>.</td></tr></tbody></table>
+<p class="nota"><b>Nota:</b> I valori di un normale file immagine sono codificati con la curva dello standard sRGB, non sono proporzionali alla luce. I guadagni agiscono su quei valori codificati: correggono bene una dominante di colore, ma non sono una correzione fisica esatta, che richiederebbe di passare prima a valori lineari.</p>
 <p>Vedi anche: <a href="filter.brightness_contrast.html">Luminosità / contrasto</a>, <a href="histogram.html">Istogramma</a></p>
+<h2>Riferimenti</h2><ol class="refs"><li>G. Buchsbaum. "A spatial processor model for object colour perception." <i>Journal of the Franklin Institute</i>, 310(1):1–26, 1980.</li><li>IEC 61966-2-1:1999. <i>Multimedia systems and equipment — Colour measurement and management — Part 2-1: Default RGB colour space — sRGB</i>.</li><li>R. C. Gonzalez, R. E. Woods. <i>Digital Image Processing</i>, 4th ed. Pearson, 2018.</li></ol>
 <footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
 </body>
 </html>

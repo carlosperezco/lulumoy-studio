@@ -19,6 +19,7 @@ h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
 figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
 figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
 figcaption { font-size: .95rem; }
+ol.refs { font-size: .9rem; } ol.refs li { margin: .25rem 0; }
 table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
 th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
 th { color: var(--acento); }
@@ -36,7 +37,9 @@ footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
 <figure><math display="block"><mrow><mrow><msub><mi>h</mi><mi>c</mi></msub><mrow><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mrow><mo>=</mo><mrow><mo>|</mo><mrow><mo>{</mo><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mo>:</mo><msub><mi>I</mi><mi>c</mi></msub><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mo>=</mo><mi>v</mi><mo>}</mo></mrow><mo>|</mo></mrow><mo>,</mo><mspace width="1em"/><mi>v</mi><mo>=</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>M</mi></mrow></math><figcaption>Il conteggio è esatto: 256 livelli a 8 bit e 65536 a 16 bit. A 16 bit il grafico raggruppa i livelli in 256 barre, ma le statistiche li usano tutti.</figcaption></figure>
 <figure><math display="block"><mrow><mi>μ</mi><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><mi>M</mi></munderover><mi>v</mi><mrow><mi>h</mi><mrow><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mrow><mo>,</mo><mspace width="1em"/><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>0</mn></mrow><mi>M</mi></munderover><msup><mi>v</mi><mn>2</mn></msup><mrow><mi>h</mi><mrow><mo>(</mo><mi>v</mi><mo>)</mo></mrow></mrow><mo>−</mo><msup><mi>μ</mi><mn>2</mn></msup></mrow></math><figcaption>Media e deviazione standard (della popolazione) con N = W·H pixel. La mediana è il livello più piccolo il cui conteggio cumulativo raggiunge ⌈N/2⌉.</figcaption></figure>
 <p>La scala logaritmica disegna log(1 + h) e rende visibili i livelli con pochi pixel. Le caselle R, G e B nascondono o mostrano ogni curva; in grigio ce n'è una sola.</p>
+<p><b>Storia.</b> La parola «istogramma» fu introdotta dallo statistico Karl Pearson nelle sue lezioni del 1891 e pubblicata nel 1895. Nell'immagine digitale è lo strumento di base per leggere esposizione e contrasto: un'immagine scura accumula i conteggi a sinistra, una sovraesposta a destra, e un istogramma con due picchi separati indica che una soglia (ad esempio quella di Otsu) separerà bene oggetto e sfondo.</p>
 <p>Vedi anche: <a href="filter.threshold.html">Soglia</a>, <a href="channels.levels.html">Guadagno e spostamento per canale</a></p>
+<h2>Riferimenti</h2><ol class="refs"><li>K. Pearson. "Contributions to the mathematical theory of evolution. II. Skew variation in homogeneous material." <i>Philosophical Transactions of the Royal Society of London A</i>, 186:343–414, 1895.</li><li>N. Otsu. "A threshold selection method from gray-level histograms." <i>IEEE Transactions on Systems, Man, and Cybernetics</i>, 9(1):62–66, 1979.</li><li>R. C. Gonzalez, R. E. Woods. <i>Digital Image Processing</i>, 4th ed. Pearson, 2018.</li></ol>
 <footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
 </body>
 </html>

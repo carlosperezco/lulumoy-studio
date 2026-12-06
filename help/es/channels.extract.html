@@ -19,6 +19,7 @@ h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
 figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
 figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
 figcaption { font-size: .95rem; }
+ol.refs { font-size: .9rem; } ol.refs li { margin: .25rem 0; }
 table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
 th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
 th { color: var(--acento); }
@@ -34,8 +35,10 @@ footer { margin-top: 2.5rem; font-size: .85rem; opacity: .75; }
 <h1>Extraer canal</h1>
 <p>Convierte la imagen en una de grises con los valores de un solo canal. Para guardar los canales R, G y B (y alfa) en archivos separados de una vez, use <b>Archivo › Guardar canales por separado</b>.</p>
 <figure><math display="block"><mrow><mrow><msup><mi>I</mi><mo>′</mo></msup><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow></mrow><mo>=</mo><msub><mi>I</mi><mi>c</mi></msub><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>)</mo></mrow><mo>,</mo><mspace width="1em"/><mi>c</mi><mo>∈</mo><mrow><mo>{</mo><mi>R</mi><mo>,</mo><mi>G</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>A</mi><mo>}</mo></mrow></mrow></math><figcaption>La profundidad (8 o 16 bits) no cambia. Requiere una imagen en color; el alfa, una imagen con transparencia.</figcaption></figure>
+<p><b>Historia.</b> Una imagen en color son tres imágenes de grises, una por cada luz primaria. James Clerk Maxwell lo demostró en 1861 proyectando juntas tres fotografías de una cinta escocesa, tomadas con filtros rojo, verde y azul. Entre 1905 y 1915, Serguéi Prokudin-Gorski fotografió el Imperio ruso con el mismo método: sus placas, conservadas en la Biblioteca del Congreso de EE. UU., son exactamente los canales R, G y B que muestra esta operación.</p>
 <h2>Parámetros</h2><table><thead><tr><th>Parámetro</th><th>Significado</th></tr></thead><tbody><tr><td>Canal</td><td>c, el canal que se conserva.</td></tr></tbody></table>
 <p>Véase también: <a href="channels.reorder.html">Reordenar canales</a>, <a href="histogram.html">Histograma</a></p>
+<h2>Referencias</h2><ol class="refs"><li>J. C. Maxwell. "On the theory of three primary colours." <i>Proceedings of the Royal Institution of Great Britain</i>, 3:370–374, 1861.</li><li>Library of Congress — Prokudin-Gorskii Photograph Collection (color separations, 1905–1915). <a href="https://www.loc.gov/pictures/collection/prok/">www.loc.gov/pictures/collection/prok/</a></li><li>R. C. Gonzalez, R. E. Woods. <i>Digital Image Processing</i>, 4th ed. Pearson, 2018.</li></ol>
 <footer>Lulumoy Studio · DonatellaTech · <a href="https://donatellatech.com/">donatellatech.com</a></footer>
 </body>
 </html>

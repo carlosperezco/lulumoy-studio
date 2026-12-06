@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from mathml import *  # noqa: E402,F401
 import pages_filters  # noqa: E402
 import pages_geometry  # noqa: E402
+import referencias  # noqa: E402
 import pages_vector  # noqa: E402
 import pages_channels  # noqa: E402
 
@@ -30,6 +31,7 @@ UI = {
     'meaning': {'es': 'Significado', 'en': 'Meaning', 'it': 'Significato'},
     'see': {'es': 'Véase también', 'en': 'See also', 'it': 'Vedi anche'},
     'note': {'es': 'Nota', 'en': 'Note', 'it': 'Nota'},
+    'refs': {'es': 'Referencias', 'en': 'References', 'it': 'Riferimenti'},
     'geometry': {'es': 'Geometría', 'en': 'Geometry', 'it': 'Geometria'},
     'format': {'es': 'Formato', 'en': 'Format', 'it': 'Formato'},
     'filters': {'es': 'Filtros', 'en': 'Filters', 'it': 'Filtri'},
@@ -73,6 +75,7 @@ h2 { font-size: 1.2rem; margin-top: 1.6rem; color: var(--acento); }
 figure { background: var(--suave); border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; padding: .6rem 1rem; }
 figure math { font-size: 1.2rem; overflow-x: auto; padding: .4rem 0; }
 figcaption { font-size: .95rem; }
+ol.refs { font-size: .9rem; } ol.refs li { margin: .25rem 0; }
 table { border-collapse: collapse; width: 100%; margin: .5rem 0; }
 th, td { border-bottom: 1px solid var(--borde); padding: .45rem .5rem; text-align: left; vertical-align: top; }
 th { color: var(--acento); }
@@ -162,6 +165,12 @@ def render_page(page, lang, tr, pages):
     if page.get('see'):
         links = ', '.join(f'<a href="{s}.html">{esc(title_of(pages[s], lang, tr))}</a>' for s in page['see'])
         out.append(f'<p>{UI["see"][lang]}: {links}</p>')
+    if page.get('refs'):
+        items = []
+        for key in page['refs']:
+            text, url = referencias.BIB[key]
+            items.append(f'<li>{text}' + (f' <a href="{url}">{esc(url.replace("https://", ""))}</a>' if url else '') + '</li>')
+        out.append(f'<h2>{UI["refs"][lang]}</h2><ol class="refs">{"".join(items)}</ol>')
     return wrap(lang, title, '\n'.join(out), tr)
 
 

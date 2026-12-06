@@ -1,5 +1,6 @@
 """Páginas de convolución, umbral adaptativo, canales e histograma (versión 1.1)."""
 from mathml import *
+import pages_convolucion
 
 
 def L(es, en, it):
@@ -15,62 +16,7 @@ mu, sig2 = i('μ'), sup(i('σ'), n(2))
 w_ = i('ω')
 
 # --------------------------------------------------------------------------- convolución
-PAGES.append({
-    'id': 'filter.convolution',
-    'intro': L('Filtro lineal con un núcleo K de tamaño m×n que define el usuario (hasta 15×15). Cada píxel se sustituye por la suma de sus vecinos ponderada con los valores de K. La lista «Predefinido» carga núcleos conocidos, que después se pueden editar.',
-               'Linear filter with an m×n kernel K defined by the user (up to 15×15). Each pixel is replaced by the sum of its neighbours weighted by the values of K. The "Preset" list loads well-known kernels, which can then be edited.',
-               "Filtro lineare con un nucleo K di dimensione m×n definito dall'utente (fino a 15×15). Ogni pixel si sostituisce con la somma dei vicini pesata con i valori di K. L'elenco «Predefinito» carica nuclei noti, che poi si possono modificare."),
-    'blocks': [
-        ('formula', MATH(Ipxy(), eq(), iv('sat'), par(s, times(), m(underover(o('∑'), m(ii, eq(), n(0)), m(i('m'), o('−'), n(1))), underover(o('∑'), m(jj, eq(), n(0)), m(i('n'), o('−'), n(1)))),
-                                                     call(K_, ii, jj), times(), Ixy(m(x, o('+'), jj, o('−'), sub(i('a'), i('x'))), m(y, o('+'), ii, o('−'), sub(i('a'), i('y')))),
-                                                     o('+'), d_)),
-         L('Correlación, como en <code>cv::filter2D</code>: (a<sub>x</sub>, a<sub>y</sub>) = (⌊n/2⌋, ⌊m/2⌋) es el centro del núcleo, s el factor de normalización y d el desplazamiento. sat() redondea y recorta a [0, M].',
-           'Correlation, as in <code>cv::filter2D</code>: (a<sub>x</sub>, a<sub>y</sub>) = (⌊n/2⌋, ⌊m/2⌋) is the kernel centre, s the normalisation factor and d the offset. sat() rounds and clips to [0, M].',
-           'Correlazione, come in <code>cv::filter2D</code>: (a<sub>x</sub>, a<sub>y</sub>) = (⌊n/2⌋, ⌊m/2⌋) è il centro del nucleo, s il fattore di normalizzazione e d lo spostamento. sat() arrotonda e taglia a [0, M].')),
-        ('formula', MATH(s, eq(), cases([
-            (fr(n(1), m(o('∑'), K_)), t('si / if / se ∑K ≠ 0')),
-            (n(1), t('si no / otherwise / altrimenti')),
-        ]), comma(), sp_('1.5em'), d_, eq(), fr(i('p'), n(100)), times(), M),
-         L('Con «Dividir por la suma» activado, un núcleo de suavizado conserva el brillo medio. Los núcleos de suma 0 (Laplaciano, Sobel, Prewitt, Scharr) no se normalizan.',
-           'With "Divide by the sum" enabled, a smoothing kernel keeps the mean brightness. Kernels whose sum is 0 (Laplacian, Sobel, Prewitt, Scharr) are not normalised.',
-           'Con «Dividi per la somma» attivo, un nucleo di smussamento conserva la luminosità media. I nuclei a somma 0 (Laplaciano, Sobel, Prewitt, Scharr) non si normalizzano.')),
-        ('formula', MATH(sub(i('K'), i('conv')), par(ii, comma(), jj), eq(), call(K_, m(i('m'), o('−'), n(1), o('−'), ii), m(i('n'), o('−'), n(1), o('−'), jj))),
-         L('La convolución en sentido estricto gira el núcleo 180°. Solo cambia el resultado en núcleos no simétricos (Sobel, relieve, movimiento): por ejemplo, Sobel X pasa a dar positivos en los bordes que oscurecen hacia la derecha.',
-           'Convolution in the strict sense rotates the kernel by 180°. It only changes the result for non-symmetric kernels (Sobel, emboss, motion): Sobel X, for example, then gives positive values on edges that get darker to the right.',
-           'La convoluzione in senso stretto ruota il nucleo di 180°. Cambia il risultato solo nei nuclei non simmetrici (Sobel, rilievo, movimento): ad esempio Sobel X dà allora valori positivi sui bordi che scuriscono verso destra.')),
-        ('h', L('Núcleos predefinidos', 'Preset kernels', 'Nuclei predefiniti')),
-        ('formula', MATH(sub(i('K'), t('Gauss')), eq(), fr(n(1), n(16)), matrix([[n(1), n(2), n(1)], [n(2), n(4), n(2)], [n(1), n(2), n(1)]]), comma(), sp_('1em'),
-                         i('δ'), o('−'), sub(i('K'), t('Laplace')), eq(), matrix([[n(0), n('−1'), n(0)], [n('−1'), n(5), n('−1')], [n(0), n('−1'), n(0)]]), comma(), sp_('1em'),
-                         sub(i('K'), t('Laplace')), eq(), matrix([[n(0), n(1), n(0)], [n(1), n('−4'), n(1)], [n(0), n(1), n(0)]])),
-         L('Gaussiano (coeficientes binomiales; el 5×5 usa 1 4 6 4 1), realce de nitidez (δ es el impulso unidad, el núcleo identidad) y Laplaciano de 4 vecinos. La variante de 8 vecinos tiene −8 en el centro.',
-           'Gaussian (binomial coefficients; the 5×5 uses 1 4 6 4 1), sharpening (δ is the unit impulse, the identity kernel) and 4-neighbour Laplacian. The 8-neighbour variant has −8 in the centre.',
-           "Gaussiano (coefficienti binomiali; il 5×5 usa 1 4 6 4 1), nitidezza (δ è l'impulso unitario, il nucleo identità) e Laplaciano a 4 vicini. La variante a 8 vicini ha −8 al centro.")),
-        ('formula', MATH(sub(i('K'), t('Sobel x')), eq(), matrix([[n('−1'), n(0), n(1)], [n('−2'), n(0), n(2)], [n('−1'), n(0), n(1)]]), comma(), sp_('1em'),
-                         sub(i('K'), t('Prewitt x')), eq(), matrix([[n('−1'), n(0), n(1)], [n('−1'), n(0), n(1)], [n('−1'), n(0), n(1)]]), comma(), sp_('1em'),
-                         sub(i('K'), t('Scharr x')), eq(), matrix([[n('−3'), n(0), n(3)], [n('−10'), n(0), n(10)], [n('−3'), n(0), n(3)]])),
-         L('Derivadas horizontales (bordes verticales). Las versiones «y» son las traspuestas. Como dan valores negativos, conviene activar «Valor absoluto» o un desplazamiento del 50 %.',
-           'Horizontal derivatives (vertical edges). The "y" versions are the transposes. Since they give negative values, enable "Absolute value" or use a 50 % offset.',
-           'Derivate orizzontali (bordi verticali). Le versioni «y» sono le trasposte. Poiché danno valori negativi, conviene attivare «Valore assoluto» o uno spostamento del 50 %.')),
-    ],
-    'params': {
-        'kernel': L('K: tamaño m×n (de 1 a 15, no hace falta que sea impar ni cuadrado) y valores. Se admite la coma decimal; una casilla vacía vale 0. Al cambiar el tamaño, los valores se conservan centrados.',
-                    'K: size m×n (1 to 15, it need not be odd or square) and values. A decimal comma is accepted; an empty cell counts as 0. When the size changes, the values are kept centred.',
-                    'K: dimensione m×n (da 1 a 15, non deve essere dispari né quadrata) e valori. Si accetta la virgola decimale; una casella vuota vale 0. Cambiando la dimensione, i valori restano centrati.'),
-        'normalize': L('Usa s = 1/∑K cuando la suma no es 0.', 'Uses s = 1/∑K when the sum is not 0.', 'Usa s = 1/∑K quando la somma non è 0.'),
-        'flip': L('Gira K 180° (convolución estricta en lugar de correlación).', 'Rotates K by 180° (strict convolution instead of correlation).', 'Ruota K di 180° (convoluzione stretta invece della correlazione).'),
-        'absolute': L('Toma |·| de la suma antes de sumar d y recortar: los bordes en ambos sentidos quedan claros.',
-                      'Takes |·| of the sum before adding d and clipping: edges in both directions become bright.',
-                      'Prende |·| della somma prima di aggiungere d e tagliare: i bordi in entrambe le direzioni diventano chiari.'),
-        'offset': L('p, desplazamiento d en % de M. Con 50 % el valor 0 queda en gris medio.', 'p, offset d in % of M. With 50 % the value 0 becomes mid grey.', 'p, spostamento d in % di M. Con 50 % il valore 0 diventa grigio medio.'),
-        'border': L('Cómo se completan los píxeles que caen fuera de la imagen (el esquema muestra el borde izquierdo).',
-                    'How pixels falling outside the image are filled in (the sketch shows the left edge).',
-                    "Come si completano i pixel che cadono fuori dall'immagine (lo schema mostra il bordo sinistro)."),
-    },
-    'note': L('OpenCV usa la transformada de Fourier automáticamente con núcleos grandes, así que un 15×15 no es mucho más lento que uno pequeño.',
-              'OpenCV switches to the Fourier transform automatically for large kernels, so a 15×15 kernel is not much slower than a small one.',
-              'OpenCV passa automaticamente alla trasformata di Fourier con nuclei grandi, quindi un 15×15 non è molto più lento di uno piccolo.'),
-    'see': ['filter.gaussian', 'filter.box', 'filter.sharpen'],
-})
+PAGES.append(pages_convolucion.PAGE)
 
 # --------------------------------------------------------------------------- umbral adaptativo
 PAGES.append({
@@ -92,6 +38,13 @@ PAGES.append({
         ('text', L('Con la media gaussiana, μ es el resultado de un desenfoque gaussiano de lado b y σ = 0,3((b − 1)/2 − 1) + 0,8, de modo que los vecinos cercanos pesan más.',
                    'With the Gaussian mean, μ is the result of a Gaussian blur of side b and σ = 0.3((b − 1)/2 − 1) + 0.8, so nearby neighbours weigh more.',
                    'Con la media gaussiana, μ è il risultato di una sfocatura gaussiana di lato b e σ = 0,3((b − 1)/2 − 1) + 0,8, così i vicini più prossimi pesano di più.')),
+        ('formula', MATH(call(i('S'), x, y), eq(), m(under(o('∑'), m(prime(x), o('≤'), x, comma(), prime(y), o('≤'), y)), call(I, prime(x), prime(y)))),
+         L('Suma acumulada (tabla de áreas sumadas o imagen integral): con ella, la suma de cualquier rectángulo se obtiene con 4 valores, sea cual sea su tamaño. Lulumoy usa la misma idea con sumas acumuladas por columnas y filas, y por eso una ventana de 401×401 tarda lo mismo que una de 3×3.',
+           'Cumulative sum (summed-area table or integral image): with it, the sum over any rectangle takes 4 values, whatever its size. Lulumoy uses the same idea with running sums along columns and rows, which is why a 401×401 window takes as long as a 3×3 one.',
+           'Somma cumulativa (tabella delle aree sommate o immagine integrale): con essa la somma su qualsiasi rettangolo si ottiene con 4 valori, qualunque sia la sua dimensione. Lulumoy usa la stessa idea con somme scorrevoli per colonne e righe, ed è per questo che una finestra 401×401 richiede lo stesso tempo di una 3×3.')),
+        ('text', L('<b>Historia.</b> Chow y Kaneko (1972) ya dividían radiografías del corazón en bloques con un umbral propio cada uno. Niblack (1986) propuso T = μ + k·σ con la desviación típica local, y Sauvola y Pietikäinen (2000) la adaptaron a documentos. Pierre Wellner (1993) usó medias móviles para leer documentos con una cámara en el <i>DigitalDesk</i> de Xerox, y Bradley y Roth (2007) lo hicieron rápido con la imagen integral, una idea de Crow (1984) para texturas en gráficos por ordenador. La versión de OpenCV, y la de Lulumoy, es T = μ − C.',
+                   '<b>History.</b> Chow and Kaneko (1972) already split X-ray images of the heart into blocks, each with its own threshold. Niblack (1986) proposed T = μ + k·σ with the local standard deviation, and Sauvola and Pietikäinen (2000) adapted it to documents. Pierre Wellner (1993) used moving averages to read documents with a camera on Xerox\'s <i>DigitalDesk</i>, and Bradley and Roth (2007) made it fast with the integral image, an idea from Crow (1984) for textures in computer graphics. The OpenCV version, and Lulumoy\'s, is T = μ − C.',
+                   '<b>Storia.</b> Chow e Kaneko (1972) dividevano già le radiografie del cuore in blocchi, ognuno con una propria soglia. Niblack (1986) propose T = μ + k·σ con la deviazione standard locale, e Sauvola e Pietikäinen (2000) la adattarono ai documenti. Pierre Wellner (1993) usò medie mobili per leggere documenti con una fotocamera sul <i>DigitalDesk</i> di Xerox, e Bradley e Roth (2007) lo resero veloce con l\'immagine integrale, un\'idea di Crow (1984) per le texture nella grafica al computer. La versione di OpenCV, e quella di Lulumoy, è T = μ − C.')),
     ],
     'params': {
         'method': L('Media uniforme o gaussiana.', 'Uniform or Gaussian mean.', 'Media uniforme o gaussiana.'),
@@ -107,6 +60,7 @@ PAGES.append({
               'Equivalent to <code>cv::adaptiveThreshold</code>, but it also works in 16 bits and on each colour channel, and it does not round the mean: in 8 bits about 1 % of the pixels, those right at the limit, may differ.',
               "Equivale a <code>cv::adaptiveThreshold</code>, ma funziona anche a 16 bit e su ogni canale a colori, e non arrotonda la media: a 8 bit circa l'1 % dei pixel, quelli proprio al limite, può differire."),
     'see': ['filter.threshold', 'histogram'],
+    'refs': ['ocv_threshold', 'chow', 'niblack', 'wellner', 'sauvola', 'crow', 'bradley', 'gonzalez'],
 })
 
 # --------------------------------------------------------------------------- canales
@@ -120,9 +74,13 @@ PAGES.append({
          L('La profundidad (8 o 16 bits) no cambia. Requiere una imagen en color; el alfa, una imagen con transparencia.',
            'The bit depth (8 or 16 bits) does not change. It requires a colour image; alpha requires an image with transparency.',
            "La profondità (8 o 16 bit) non cambia. Richiede un'immagine a colori; l'alfa, un'immagine con trasparenza.")),
+        ('text', L('<b>Historia.</b> Una imagen en color son tres imágenes de grises, una por cada luz primaria. James Clerk Maxwell lo demostró en 1861 proyectando juntas tres fotografías de una cinta escocesa, tomadas con filtros rojo, verde y azul. Entre 1905 y 1915, Serguéi Prokudin-Gorski fotografió el Imperio ruso con el mismo método: sus placas, conservadas en la Biblioteca del Congreso de EE. UU., son exactamente los canales R, G y B que muestra esta operación.',
+                   '<b>History.</b> A colour image is three grayscale images, one for each primary light. James Clerk Maxwell showed it in 1861 by projecting together three photographs of a tartan ribbon taken through red, green and blue filters. Between 1905 and 1915 Sergey Prokudin-Gorsky photographed the Russian Empire with the same method: his plates, kept at the US Library of Congress, are exactly the R, G and B channels this operation shows.',
+                   '<b>Storia.</b> Un\'immagine a colori sono tre immagini a toni di grigio, una per ogni luce primaria. James Clerk Maxwell lo dimostrò nel 1861 proiettando insieme tre fotografie di un nastro scozzese scattate con filtri rosso, verde e blu. Tra il 1905 e il 1915 Sergej Prokudin-Gorskij fotografò l\'Impero russo con lo stesso metodo: le sue lastre, conservate alla Biblioteca del Congresso degli Stati Uniti, sono esattamente i canali R, G e B che mostra questa operazione.')),
     ],
     'params': {'channel': L('c, el canal que se conserva.', 'c, the channel that is kept.', 'c, il canale che si conserva.')},
     'see': ['channels.reorder', 'histogram'],
+    'refs': ['maxwell', 'prokudin', 'gonzalez'],
 })
 
 PAGES.append({
@@ -167,7 +125,11 @@ PAGES.append({
         'gain_b': L('g<sub>B</sub>.', 'g<sub>B</sub>.', 'g<sub>B</sub>.'),
         'offset_b': L('o<sub>B</sub>.', 'o<sub>B</sub>.', 'o<sub>B</sub>.'),
     },
+    'note': L('Los valores de un archivo de imagen normal están codificados con la curva del estándar sRGB, no son proporcionales a la luz. Las ganancias actúan sobre esos valores codificados: corrigen bien una dominante de color, pero no son una corrección física exacta, que exigiría pasar antes a valores lineales.',
+              'The values of an ordinary image file are encoded with the curve of the sRGB standard; they are not proportional to light. The gains act on those encoded values: they correct a colour cast well, but they are not an exact physical correction, which would require converting to linear values first.',
+              'I valori di un normale file immagine sono codificati con la curva dello standard sRGB, non sono proporzionali alla luce. I guadagni agiscono su quei valori codificati: correggono bene una dominante di colore, ma non sono una correzione fisica esatta, che richiederebbe di passare prima a valori lineari.'),
     'see': ['filter.brightness_contrast', 'histogram'],
+    'refs': ['buchsbaum', 'srgb', 'gonzalez'],
 })
 
 PAGES.append({
@@ -189,7 +151,11 @@ PAGES.append({
         'green_from': L('f<sub>G</sub>.', 'f<sub>G</sub>.', 'f<sub>G</sub>.'),
         'blue_from': L('f<sub>B</sub>.', 'f<sub>B</sub>.', 'f<sub>B</sub>.'),
     },
+    'note': L('OpenCV guarda los píxeles en memoria en el orden B, G, R; Lulumoy muestra siempre los nombres R, G y B y hace la conversión por usted.',
+              'OpenCV stores pixels in memory in the order B, G, R; Lulumoy always shows the names R, G and B and does the conversion for you.',
+              'OpenCV memorizza i pixel nell\'ordine B, G, R; Lulumoy mostra sempre i nomi R, G e B e fa la conversione per lei.'),
     'see': ['channels.extract'],
+    'refs': ['maxwell', 'gonzalez'],
 })
 
 # --------------------------------------------------------------------------- histograma
@@ -212,13 +178,17 @@ PAGES.append({
         ('text', L('La escala logarítmica dibuja log(1 + h) y hace visibles los niveles con pocos píxeles. Las casillas R, G y B ocultan o muestran cada curva; en grises hay una sola.',
                    'The logarithmic scale plots log(1 + h) and makes levels with few pixels visible. The R, G and B boxes hide or show each curve; grayscale images have a single one.',
                    'La scala logaritmica disegna log(1 + h) e rende visibili i livelli con pochi pixel. Le caselle R, G e B nascondono o mostrano ogni curva; in grigio ce n\'è una sola.')),
+        ('text', L('<b>Historia.</b> La palabra «histograma» la introdujo el estadístico Karl Pearson en sus clases de 1891 y la publicó en 1895. En imagen digital es la herramienta básica para leer la exposición y el contraste: una imagen oscura acumula los recuentos a la izquierda, una sobreexpuesta a la derecha, y un histograma con dos picos separados indica que un umbral (por ejemplo el de Otsu) separará bien objeto y fondo.',
+                   '<b>History.</b> The word "histogram" was introduced by the statistician Karl Pearson in his 1891 lectures and published in 1895. In digital imaging it is the basic tool to read exposure and contrast: a dark image piles the counts on the left, an overexposed one on the right, and a histogram with two separate peaks shows that a threshold (Otsu\'s, for example) will separate object and background well.',
+                   '<b>Storia.</b> La parola «istogramma» fu introdotta dallo statistico Karl Pearson nelle sue lezioni del 1891 e pubblicata nel 1895. Nell\'immagine digitale è lo strumento di base per leggere esposizione e contrasto: un\'immagine scura accumula i conteggi a sinistra, una sovraesposta a destra, e un istogramma con due picchi separati indica che una soglia (ad esempio quella di Otsu) separerà bene oggetto e sfondo.')),
     ],
     'params': {},
     'see': ['filter.threshold', 'channels.levels'],
+    'refs': ['pearson', 'otsu', 'gonzalez'],
 })
 
 # --------------------------------------------------------------------------- Otsu (se añade a la página de umbral)
 OTSU_BLOCK = ('formula', MATH(sup(T_, o('*')), eq(), m(under(iv('arg max'), T_), sp_('0.2em'), call(sub(w_, n(0)), T_), call(sub(w_, n(1)), T_), sup(brk(call(sub(mu, n(0)), T_), o('−'), call(sub(mu, n(1)), T_)), n(2)))),
-              L('Método de Otsu (1979): el nivel separa el histograma de la luminancia en dos clases (≤ T y &gt; T) con pesos ω<sub>0</sub>, ω<sub>1</sub> y medias μ<sub>0</sub>, μ<sub>1</sub>, y maximiza la varianza entre clases. Funciona bien cuando el histograma tiene dos picos (objeto y fondo). Es el mismo cálculo que <code>THRESH_OTSU</code> de OpenCV, también en 16 bits.',
-                'Otsu\'s method (1979): the level splits the luminance histogram into two classes (≤ T and &gt; T) with weights ω<sub>0</sub>, ω<sub>1</sub> and means μ<sub>0</sub>, μ<sub>1</sub>, and maximises the between-class variance. It works well when the histogram has two peaks (object and background). It is the same computation as OpenCV\'s <code>THRESH_OTSU</code>, also in 16 bits.',
-                'Metodo di Otsu (1979): il livello divide l\'istogramma della luminanza in due classi (≤ T e &gt; T) con pesi ω<sub>0</sub>, ω<sub>1</sub> e medie μ<sub>0</sub>, μ<sub>1</sub>, e massimizza la varianza tra le classi. Funziona bene quando l\'istogramma ha due picchi (oggetto e sfondo). È lo stesso calcolo di <code>THRESH_OTSU</code> di OpenCV, anche a 16 bit.'))
+              L('Método de Otsu (1979): el nivel separa el histograma de la luminancia en dos clases (≤ T y &gt; T) con pesos ω<sub>0</sub>, ω<sub>1</sub> y medias μ<sub>0</sub>, μ<sub>1</sub>, y maximiza la varianza entre clases. Funciona bien cuando el histograma tiene dos picos (objeto y fondo). Es el mismo cálculo que <code>THRESH_OTSU</code> de OpenCV, también en 16 bits. Nobuyuki Otsu lo publicó en 1979 y sigue siendo el umbral automático más usado: no necesita ningún parámetro.',
+                'Otsu\'s method (1979): the level splits the luminance histogram into two classes (≤ T and &gt; T) with weights ω<sub>0</sub>, ω<sub>1</sub> and means μ<sub>0</sub>, μ<sub>1</sub>, and maximises the between-class variance. It works well when the histogram has two peaks (object and background). It is the same computation as OpenCV\'s <code>THRESH_OTSU</code>, also in 16 bits. Nobuyuki Otsu published it in 1979 and it is still the most widely used automatic threshold: it needs no parameter.',
+                'Metodo di Otsu (1979): il livello divide l\'istogramma della luminanza in due classi (≤ T e &gt; T) con pesi ω<sub>0</sub>, ω<sub>1</sub> e medie μ<sub>0</sub>, μ<sub>1</sub>, e massimizza la varianza tra le classi. Funziona bene quando l\'istogramma ha due picchi (oggetto e sfondo). È lo stesso calcolo di <code>THRESH_OTSU</code> di OpenCV, anche a 16 bit. Nobuyuki Otsu lo pubblicò nel 1979 ed è ancora la soglia automatica più usata: non richiede alcun parametro.'))
