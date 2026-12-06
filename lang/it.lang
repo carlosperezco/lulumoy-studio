@@ -24,6 +24,20 @@ edit.restore = Ripristina immagine originale
 chain.view = Mostra catena attuale
 chain.save = Salva catena…
 chain.apply = Applica catena da file…
+chain.apply_folder = Applica catena a una cartella…
+dialog.choose_folder = Scegli la cartella con le immagini
+batch.which_chain = Quale catena vuoi applicare alle immagini della cartella?
+batch.current_chain = Catena attuale
+batch.file_chain = Da file…
+batch.title = Applicazione della catena alla cartella
+batch.progress = Immagine {i} di {n}: {file}
+batch.cancelling = Annullamento… (si completa l'immagine attuale)
+batch.done = Sono state salvate {done} immagini su {total} nella nuova cartella:
+batch.cancelled = Annullato. Sono state salvate {done} immagini su {total} in:
+batch.failed = Non è stato possibile elaborare:
+batch.more = … e altre {n}
+status.batch_done = Catena applicata alla cartella:
+err.no_images = La cartella non contiene immagini
 chain.empty = La catena è vuota: non è stata ancora applicata nessuna operazione.
 chain.title = Catena di comandi applicata:
 
@@ -293,8 +307,8 @@ about.libraries = Librerie
 mission.title = DonatellaTech
 mission.mission = Missione
 mission.vision = Visione
-mission.mission_text = La nostra missione è offrire servizi di ingegneria innovativi e di alta qualità, sviluppando software (SW) e firmware (FW) per sistemi domestici e industriali in settori chiave come l'agricoltura, la zootecnia e la sanità. Siamo specializzati nell'implementazione di soluzioni tecnologiche avanzate, sempre orientate a beneficiare la comunità, preservare la natura e migliorare la salute umana.
-mission.vision_text = La nostra visione è diventare un punto di riferimento globale nello sviluppo di tecnologie che promuovano un impatto positivo sulla società e sull'ambiente. Crediamo in un futuro in cui il rispetto, la diversità e la multiculturalità siano fondamentali, e nel potere di unire la conoscenza teorica all'implementazione pratica per affrontare le sfide di oggi e di domani.
+mission.mission_text = La nostra missione è creare soluzioni di ingegneria innovative e di alta qualità, sviluppando software (SW) e firmware (FW) per sistemi domestici e industriali in settori chiave come l'agricoltura, l'allevamento e il settore ospedaliero. Siamo specializzati nell'implementazione di soluzioni tecnologiche avanzate, sempre con l'obiettivo di beneficiare la comunità, preservare la natura e migliorare la salute umana.
+mission.vision_text = La nostra visione è essere un punto di riferimento globale nello sviluppo di tecnologie che promuovano un impatto positivo sulla società e sull'ambiente. Crediamo in un futuro in cui il rispetto, la diversità e la multiculturalità siano fondamentali, e nel potere di unire la conoscenza teorica all'implementazione pratica per risolvere le sfide del presente e del futuro.
 
 # Anteprima dei dialoghi dei parametri
 prev.preview = Anteprima

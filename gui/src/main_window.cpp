@@ -13,6 +13,7 @@
 #include "cvgui/gui.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cmath>
 #include <cstring>
@@ -21,7 +22,9 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -29,6 +32,7 @@
 
 #include <opencv2/core.hpp>
 
+#include "cvcore/batch.h"
 #include "cvcore/channels.h"
 #include "cvcore/error.h"
 #include "cvcore/image_info.h"
@@ -114,6 +118,7 @@ private:
     void onViewChain();
     void onSaveChain();
     void onApplyChainFile();
+    void onApplyChainFolder();
     void onAbout();
     void onMission();
     void applyOperation(const cvcore::Operation& op);
@@ -142,6 +147,8 @@ private:
     std::string errorText(const std::exception& e) const;
     void showMessage(GtkMessageType type, const std::string& text);
     std::string chooseFile(bool save, FileKind kind, const std::string& title, const std::string& suggested);
+    std::string chooseFolder(const std::string& title);
+    void runBatch(const cvcore::Pipeline& chain, const std::string& folder);
     bool hasImage() const { return !current_.empty(); }
 
     AppConfig& config_;
@@ -199,7 +206,10 @@ MainWindow::MainWindow(AppConfig& config, I18n& i18n, std::string resourceDir)
     // Icono configurable.
     const std::string icon = resolve(config_.get("icon", "assets/lulumoy_icon.png"));
     GError* error = nullptr;
-    if (!gtk_window_set_icon_from_file(GTK_WINDOW(window_), icon.c_str(), &error)) g_clear_error(&error);
+    if (!gtk_window_set_icon_from_file(GTK_WINDOW(window_), icon.c_str(), &error)) {
+        g_clear_error(&error);
+        gtk_window_set_icon_name(GTK_WINDOW(window_), LULUMOY_APP_ID); // icono instalado en el tema
+    }
 
     vbox_ = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_container_add(GTK_CONTAINER(window_), vbox_);
@@ -336,6 +346,7 @@ void MainWindow::rebuildMenus() {
     needChain_.push_back(addItem(chain, T("chain.save"), [this] { onSaveChain(); }));
     addSeparator(chain);
     needImage_.push_back(addItem(chain, T("chain.apply"), [this] { onApplyChainFile(); }));
+    addItem(chain, T("chain.apply_folder"), [this] { onApplyChainFolder(); }); // no necesita imagen abierta
 
     // Ver
     GtkWidget* view = ensureMenu("view");
@@ -534,6 +545,24 @@ std::string MainWindow::chooseFile(bool save, FileKind kind, const std::string& 
     g_object_unref(native);
 
     if (!result.empty()) lastFolder_ = cvcore::toUtf8(cvcore::fromUtf8(result).parent_path());
+    return result;
+}
+
+/// Diálogo nativo para elegir una carpeta. @return Ruta UTF-8, o vacío si se canceló.
+std::string MainWindow::chooseFolder(const std::string& title) {
+    GtkFileChooserNative* native = gtk_file_chooser_native_new(
+        title.c_str(), GTK_WINDOW(window_), GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER, nullptr, nullptr);
+    GtkFileChooser* chooser = GTK_FILE_CHOOSER(native);
+    if (!lastFolder_.empty()) gtk_file_chooser_set_current_folder(chooser, lastFolder_.c_str());
+    std::string result;
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(native)) == GTK_RESPONSE_ACCEPT) {
+        if (char* filename = gtk_file_chooser_get_filename(chooser)) {
+            result = filename;
+            g_free(filename);
+        }
+    }
+    g_object_unref(native);
+    if (!result.empty()) lastFolder_ = result;
     return result;
 }
 
@@ -1027,6 +1056,184 @@ void MainWindow::onApplyChainFile() {
     }
 }
 
+namespace {
+
+/// Sustituye cada "{clave}" del texto por su valor.
+std::string fill(std::string text, const std::vector<std::pair<std::string, std::string>>& values) {
+    for (const auto& kv : values) {
+        const std::string key = "{" + kv.first + "}";
+        for (std::size_t pos = text.find(key); pos != std::string::npos; pos = text.find(key, pos + kv.second.size())) {
+            text.replace(pos, key.size(), kv.second);
+        }
+    }
+    return text;
+}
+
+/// Estado compartido entre el hilo que procesa la carpeta y la ventana de progreso.
+struct BatchJob {
+    std::atomic<std::size_t> done{0};
+    std::atomic<std::size_t> total{0};
+    std::atomic<bool> cancel{false};
+    std::atomic<bool> finished{false};
+    std::mutex mutex;
+    std::string file;           ///< Imagen en curso (protegida por mutex).
+    cvcore::BatchResult result; ///< Válido cuando finished.
+    std::exception_ptr error;   ///< Error antes de empezar (sin imágenes, sin permiso...).
+    GtkWidget* dialog = nullptr;
+    GtkWidget* label = nullptr;
+    GtkWidget* bar = nullptr;
+    guint timer = 0;
+    std::string progressText;   ///< Plantilla traducida de batch.progress.
+};
+
+} // namespace
+
+/**
+ * @brief Aplica una cadena a todas las imágenes de una carpeta.
+ *
+ * La cadena es la actual (si hay pasos aplicados y así se elige) o una guardada.
+ * Los resultados van a una subcarpeta nueva lulumoy_AAAA-MM-DD[_N]: nunca se
+ * sobrescribe nada.
+ */
+void MainWindow::onApplyChainFolder() {
+    cvcore::Pipeline chain;
+    bool fromFile = true;
+    if (hasImage() && !chain_.empty()) {
+        GtkWidget* ask = gtk_message_dialog_new(GTK_WINDOW(window_), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
+                                                GTK_BUTTONS_NONE, "%s", T("batch.which_chain").c_str());
+        gtk_window_set_title(GTK_WINDOW(ask), config_.get("window_title", "Lulumoy Studio").c_str());
+        gtk_dialog_add_button(GTK_DIALOG(ask), T("dialog.cancel").c_str(), GTK_RESPONSE_CANCEL);
+        gtk_dialog_add_button(GTK_DIALOG(ask), T("batch.file_chain").c_str(), 2);
+        gtk_dialog_add_button(GTK_DIALOG(ask), T("batch.current_chain").c_str(), 1);
+        gtk_dialog_set_default_response(GTK_DIALOG(ask), 1);
+        const int answer = gtk_dialog_run(GTK_DIALOG(ask));
+        gtk_widget_destroy(ask);
+        if (answer != 1 && answer != 2) return;
+        fromFile = answer == 2;
+        if (!fromFile) chain = chain_;
+    }
+    if (fromFile) {
+        const std::string path = chooseFile(false, FileKind::Chain, T("dialog.open_chain"), "");
+        if (path.empty()) return;
+        try {
+            chain = cvcore::Pipeline::load(path);
+        } catch (const std::exception& e) {
+            showMessage(GTK_MESSAGE_ERROR, errorText(e));
+            return;
+        }
+    }
+    if (chain.empty()) {
+        showMessage(GTK_MESSAGE_INFO, T("chain.empty"));
+        return;
+    }
+    const std::string folder = chooseFolder(T("dialog.choose_folder"));
+    if (folder.empty()) return;
+    runBatch(chain, folder);
+}
+
+/// Procesa la carpeta en otro hilo con una ventana de progreso que permite cancelar.
+void MainWindow::runBatch(const cvcore::Pipeline& chain, const std::string& folder) {
+    auto job = std::make_shared<BatchJob>();
+    job->progressText = T("batch.progress");
+
+    job->dialog = gtk_dialog_new();
+    gtk_window_set_title(GTK_WINDOW(job->dialog), T("batch.title").c_str());
+    gtk_window_set_transient_for(GTK_WINDOW(job->dialog), GTK_WINDOW(window_));
+    gtk_window_set_modal(GTK_WINDOW(job->dialog), TRUE);
+    gtk_window_set_default_size(GTK_WINDOW(job->dialog), 460, -1);
+    GtkWidget* cancelButton = gtk_dialog_add_button(GTK_DIALOG(job->dialog), T("dialog.cancel").c_str(), GTK_RESPONSE_CANCEL);
+    GtkWidget* area = gtk_dialog_get_content_area(GTK_DIALOG(job->dialog));
+    gtk_container_set_border_width(GTK_CONTAINER(area), 12);
+    gtk_box_set_spacing(GTK_BOX(area), 8);
+    job->label = gtk_label_new(folder.c_str());
+    gtk_label_set_xalign(GTK_LABEL(job->label), 0.0f);
+    gtk_label_set_ellipsize(GTK_LABEL(job->label), PANGO_ELLIPSIZE_MIDDLE);
+    job->bar = gtk_progress_bar_new();
+    gtk_box_pack_start(GTK_BOX(area), job->label, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(area), job->bar, FALSE, FALSE, 0);
+    gtk_widget_show_all(job->dialog);
+
+    std::thread worker([job, chain, folder] {
+        try {
+            job->result = cvcore::applyChainToFolder(chain, folder, [job](std::size_t done, std::size_t total, const std::string& file) {
+                job->total = total;
+                job->done = done;
+                {
+                    std::lock_guard<std::mutex> lock(job->mutex);
+                    job->file = file;
+                }
+                return !job->cancel.load();
+            });
+        } catch (...) {
+            job->error = std::current_exception();
+        }
+        job->finished = true;
+    });
+
+    // Cada 100 ms se actualiza la ventana; al terminar el hilo se cierra.
+    job->timer = g_timeout_add(100, [](gpointer data) -> gboolean {
+        BatchJob* j = static_cast<BatchJob*>(data);
+        if (j->finished) {
+            j->timer = 0;
+            gtk_dialog_response(GTK_DIALOG(j->dialog), GTK_RESPONSE_ACCEPT);
+            return G_SOURCE_REMOVE;
+        }
+        const std::size_t total = j->total, done = j->done;
+        if (total > 0) {
+            std::string file;
+            {
+                std::lock_guard<std::mutex> lock(j->mutex);
+                file = j->file;
+            }
+            if (!j->cancel) {
+                gtk_label_set_text(GTK_LABEL(j->label),
+                                   fill(j->progressText, {{"i", std::to_string(std::min(done + 1, total))},
+                                                          {"n", std::to_string(total)}, {"file", file}}).c_str());
+            }
+            gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(j->bar), static_cast<double>(done) / static_cast<double>(total));
+        }
+        return G_SOURCE_CONTINUE;
+    }, job.get());
+
+    while (true) {
+        const int response = gtk_dialog_run(GTK_DIALOG(job->dialog));
+        if (job->finished) break;
+        if (response == GTK_RESPONSE_CANCEL || response == GTK_RESPONSE_DELETE_EVENT) {
+            job->cancel = true;
+            gtk_widget_set_sensitive(cancelButton, FALSE);
+            gtk_label_set_text(GTK_LABEL(job->label), T("batch.cancelling").c_str());
+        }
+    }
+    worker.join();
+    if (job->timer) g_source_remove(job->timer);
+    gtk_widget_destroy(job->dialog);
+
+    if (job->error) {
+        try {
+            std::rethrow_exception(job->error);
+        } catch (const std::exception& e) {
+            showMessage(GTK_MESSAGE_ERROR, errorText(e));
+        }
+        return;
+    }
+    const cvcore::BatchResult& r = job->result;
+    std::string text = fill(T(r.cancelled ? "batch.cancelled" : "batch.done"),
+                            {{"done", std::to_string(r.done)}, {"total", std::to_string(r.total)}}) +
+                       "\n" + r.outputDir;
+    if (!r.failures.empty()) {
+        text += "\n\n" + T("batch.failed");
+        const std::size_t shown = std::min<std::size_t>(r.failures.size(), 10);
+        for (std::size_t i = 0; i < shown; ++i) {
+            const cvcore::BatchFailure& f = r.failures[i];
+            const std::string reason = f.code.empty() ? f.message : i18n_.tr("err." + f.code, f.message);
+            text += "\n\xE2\x80\xA2 " + f.file + ": " + reason;
+        }
+        if (r.failures.size() > shown) text += "\n" + fill(T("batch.more"), {{"n", std::to_string(r.failures.size() - shown)}});
+    }
+    gtk_label_set_text(GTK_LABEL(status_), (T("status.batch_done") + " " + r.outputDir).c_str());
+    showMessage(r.failures.empty() && !r.cancelled ? GTK_MESSAGE_INFO : GTK_MESSAGE_WARNING, text);
+}
+
 /// Diálogo "Acerca de": versión, autor, contacto, web, licencia y librerías.
 void MainWindow::onAbout() {
     GtkWidget* dialog = gtk_about_dialog_new();
@@ -1184,7 +1391,13 @@ struct InitialOpen {
 
 int runGui(int argc, char** argv, AppConfig& config, I18n& i18n, const std::string& resourceDir,
            const std::string& initialImage) {
+    // El escritorio asocia la ventana con el .desktop y el icono instalados por
+    // este identificador: app_id en Wayland y WM_CLASS en X11. El nombre va antes de
+    // gtk_init; la clase, después, porque gtk_init la recalcula (con mayúscula inicial).
+    g_set_prgname(LULUMOY_APP_ID);
+    g_set_application_name("Lulumoy Studio");
     gtk_init(&argc, &argv);
+    gdk_set_program_class(LULUMOY_APP_ID);
     initHelp(resourceDir, i18n);
 
     MainWindow window(config, i18n, resourceDir);

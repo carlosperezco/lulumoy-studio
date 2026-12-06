@@ -4,7 +4,7 @@ All notable changes to Lulumoy Studio are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## 1.1.0 - 2026-12-06
 
 ### Added
 - Convolution filter with a user-defined kernel of up to 15×15, typed in a table, with 19
@@ -21,11 +21,25 @@ All notable changes to Lulumoy Studio are listed here. The format follows
   maximum, mean, standard deviation and median.
 - Math guide pages for the new operations and the histogram.
 - `ParamSpec::matrix` parameter type and `Operation::channelWise()` for modules.
+- Linux installation with `cmake --install`: menu entry, icons, AppStream metadata and a
+  manual page, all named after the application ID `com.donatellatech.lulumoy`.
+- Chain > Apply chain to a folder: applies the current chain, or a saved one, to every
+  image in a folder, with progress and cancel. Results go to a new subfolder
+  `lulumoy_YYYY-MM-DD` (`_2`, `_3`... if it already exists); nothing is overwritten. Also
+  from the command line with `lulumoy --apply-folder chain.cvchain folder`.
+- `lulumoy --help`.
+- Tests that need no display, run with `ctest`.
+- winget manifests in `tools/winget/`.
+- `empaquetar_windows.sh --fuentes` downloads the source code of the bundled GPL/LGPL
+  libraries; the script also writes `instalador/SHA256SUMS.txt` and `dist/licenses/FUENTES.txt`.
 
 ### Changed
 - Builds with OpenCV 4 and OpenCV 5 (in OpenCV 5 the `geometry` module is also linked).
 - The chain view shows matrices as tables and the channel selection by name.
 - README and website: donation link (Buy Me a Coffee) and updated credits.
+- On Linux the core is linked into the executable instead of being installed as
+  `libcvcore.so`; on Windows it is still `libcvcore.dll`.
+- The window registers itself with the application ID, so the desktop shows the right icon.
 
 ## 1.0.0 - 2026-11-22
 

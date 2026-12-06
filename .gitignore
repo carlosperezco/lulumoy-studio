@@ -42,3 +42,6 @@ Desktop.ini
 # Sitio web del proyecto: está aparte, en ../lulumoy-web. Esta línea evita subirlo
 # si alguna vez se copia dentro de esta carpeta.
 /lulumoy-web/
+
+# Guía interna de distribución (cuentas, correos y pasos personales): no se publica.
+/GUIA_DISTRIBUCION.md

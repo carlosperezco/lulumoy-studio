@@ -11,3 +11,6 @@
 #define LULUMOY_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
 #define LULUMOY_VERSION_MINOR @PROJECT_VERSION_MINOR@
 #define LULUMOY_VERSION_PATCH @PROJECT_VERSION_PATCH@
+
+/// Identificador de la aplicación (nombre del .desktop, de los iconos y del metainfo).
+#define LULUMOY_APP_ID "@LULUMOY_APP_ID@"

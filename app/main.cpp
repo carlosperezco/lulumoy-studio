@@ -7,10 +7,13 @@
  * @code
  * lulumoy [imagen]                              Abre la interfaz gráfica.
  * lulumoy --apply cadena.cvchain entrada salida Aplica una cadena sin interfaz.
+ * lulumoy --apply-folder cadena.cvchain carpeta  La aplica a cada imagen de la carpeta
+ *                                               (resultados en carpeta/lulumoy_AAAA-MM-DD[_N]).
  * lulumoy --version                             Muestra la versión.
  * lulumoy --list                                Lista las operaciones disponibles.
  * lulumoy --info imagen                         Muestra propiedades y metadatos.
  * lulumoy --svg entrada salida.svg [clave=valor]  Vectoriza en blanco y negro.
+ * lulumoy --help                                Muestra la ayuda de la línea de comandos.
  * @endcode
  */
 #include <cstdlib>
@@ -27,6 +30,7 @@
 #include <windows.h>
 #endif
 
+#include "cvcore/batch.h"
 #include "cvcore/image_info.h"
 #include "cvcore/image_io.h"
 #include "cvcore/pipeline.h"
@@ -113,6 +117,24 @@ int applyChain(const std::string& chainPath, const std::string& input, const std
     }
 }
 
+/// Modo sin interfaz: aplica una cadena a todas las imágenes de una carpeta.
+int applyChainToFolder(const std::string& chainPath, const std::string& folder) {
+    try {
+        const cvcore::Pipeline chain = cvcore::Pipeline::load(chainPath);
+        const cvcore::BatchResult r = cvcore::applyChainToFolder(chain, folder,
+            [](std::size_t done, std::size_t total, const std::string& file) {
+                if (!file.empty()) std::cout << "[" << done + 1 << "/" << total << "] " << file << "\n";
+                return true;
+            });
+        for (const cvcore::BatchFailure& f : r.failures) std::cerr << "Error: " << f.file << ": " << f.message << "\n";
+        std::cout << "OK: " << r.done << " of " << r.total << " images saved in " << r.outputDir << "\n";
+        return r.failures.empty() ? 0 : 1;
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << "\n";
+        return 1;
+    }
+}
+
 /// Lista las operaciones registradas y sus parámetros.
 int listOperations() {
     for (const cvcore::Operation* op : cvcore::Registry::instance().all()) {
@@ -175,6 +197,20 @@ int exportSvg(const std::string& input, const std::string& output, const std::ve
 
 int main(int argc, char** argv) {
     const std::string first = argc > 1 ? argv[1] : "";
+    if (first == "--help" || first == "-h") {
+        std::cout << "Lulumoy Studio " << LULUMOY_VERSION << " - modular image editor\n\n"
+                     "Usage:\n"
+                     "  lulumoy [image]                                Open the graphical interface\n"
+                     "  lulumoy --apply chain.cvchain input output     Apply a saved command chain\n"
+                     "  lulumoy --apply-folder chain.cvchain folder    Apply it to every image in a folder\n"
+                     "                                                 (results in folder/lulumoy_YYYY-MM-DD[_N])\n"
+                     "  lulumoy --svg input output.svg [key=value ...] Vectorize to SVG\n"
+                     "  lulumoy --info image                           Show properties and metadata\n"
+                     "  lulumoy --list                                 List operations and parameters\n"
+                     "  lulumoy --version                              Show the version\n"
+                     "  lulumoy --help                                 Show this help\n";
+        return 0;
+    }
     if (first == "--version") {
         std::cout << "Lulumoy Studio " << LULUMOY_VERSION << "\n";
         return 0;
@@ -196,6 +232,13 @@ int main(int argc, char** argv) {
             return 2;
         }
         return exportSvg(argv[2], argv[3], std::vector<std::string>(argv + 4, argv + argc));
+    }
+    if (first == "--apply-folder") {
+        if (argc != 4) {
+            std::cerr << "Usage: lulumoy --apply-folder chain.cvchain folder\n";
+            return 2;
+        }
+        return applyChainToFolder(argv[2], argv[3]);
     }
     if (first == "--apply") {
         if (argc != 5) {

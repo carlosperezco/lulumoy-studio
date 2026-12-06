@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Lulumoy Studio
+GenericName=Image Editor
+GenericName[es]=Editor de imágenes
+GenericName[it]=Editor di immagini
+Comment=Modular image editor with filters, transformations and vectorization
+Comment[es]=Editor de imágenes modular con filtros, transformaciones y vectorización
+Comment[it]=Editor di immagini modulare con filtri, trasformazioni e vettorizzazione
+Exec=lulumoy %f
+Icon=com.donatellatech.lulumoy
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.donatellatech.lulumoy
+MimeType=image/png;image/jpeg;image/tiff;image/bmp;image/webp;image/x-portable-pixmap;image/x-portable-graymap;image/x-portable-bitmap;
+Categories=Graphics;2DGraphics;RasterGraphics;
+Keywords=image;photo;filter;histogram;convolution;threshold;SVG;OpenCV;
+Keywords[es]=imagen;foto;filtro;histograma;convolución;umbral;SVG;OpenCV;
+Keywords[it]=immagine;foto;filtro;istogramma;convoluzione;soglia;SVG;OpenCV;

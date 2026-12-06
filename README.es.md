@@ -37,7 +37,8 @@ cultural.
 app/main.cpp            Gestión central: recursos, configuración, idiomas, arranque
 app/version.h.in        Plantilla de la cabecera de versión (la rellena CMake)
 app/lulumoy.rc.in       Icono y datos de versión del .exe de Windows
-core/  -> libcvcore     Operaciones (OpenCV). No sabe nada de la interfaz
+core/  -> cvcore        Operaciones (OpenCV). No sabe nada de la interfaz
+                        (DLL en Windows; dentro del ejecutable en Linux)
   include/cvcore/       operation.h, registry.h, params.h, pipeline.h, image_io.h,
                         image_info.h, vectorize.h, error.h
   src/                  registro, cadenas, lectura/escritura
@@ -49,7 +50,10 @@ config/app.conf         Título, icono, logo, mensaje inicial, idioma
 lang/*.lang             Traducciones (es, en, it)
 help/<idioma>/          Guía matemática (HTML con fórmulas MathML)
 tools/ayuda/            Generador de la guía (Python)
-assets/                 Logo e icono (SVG, PNG e ICO)
+assets/                 Logo, icono (SVG, PNG e ICO), .desktop y metainfo de AppStream
+doc/lulumoy.1           Página de manual (Linux)
+tests/                  Pruebas sin pantalla (ctest)
+tools/winget/           Manifiestos de winget (Windows Package Manager)
 ```
 
 Flujo: `main` carga configuración e idiomas y llama a `cvgui::runGui`. La ventana recorre
@@ -65,8 +69,16 @@ añade el paso a la cadena de comandos.
 sudo apt install build-essential cmake pkg-config libgtk-3-dev libopencv-dev
 cmake -S . -B build
 cmake --build build -j
+ctest --test-dir build          # pruebas; no necesitan pantalla
 ./build/bin/lulumoy
+sudo cmake --install build      # opcional: instala en /usr/local
 ```
+
+La instalación sigue la disposición habitual de Linux: `bin/lulumoy`, los recursos en
+`share/lulumoy/`, la entrada del menú `share/applications/com.donatellatech.lulumoy.desktop`,
+los iconos, los metadatos de AppStream (`share/metainfo/`) y la página de manual
+(`man lulumoy`). `com.donatellatech.lulumoy` es el identificador de la aplicación. Los paquetes
+de Ubuntu/Debian se generan desde una rama aparte, `debian`.
 
 ### Windows (MSYS2, terminal UCRT64)
 
@@ -90,8 +102,13 @@ autónoma con el ejecutable, sus DLL y los recursos de GTK:
 ### Instalador de Windows
 
 ```bash
-./empaquetar_windows.sh --instalador   # crea dist/ y instalador/LulumoyStudio-<versión>-win64.exe
+./empaquetar_windows.sh --instalador             # crea dist/ y instalador/LulumoyStudio-<versión>-win64.exe
+./empaquetar_windows.sh --instalador --fuentes    # además descarga el código fuente de las librerías GPL/LGPL
 ```
+
+`instalador/SHA256SUMS.txt` contiene las huellas de lo que se publica en cada release. El
+instalador registra siempre el programa con la misma clave (`Lulumoy Studio`), así que una
+versión nueva reemplaza a la anterior, y `/S` lo instala sin preguntas (es lo que usa winget).
 
 El instalador se genera con [NSIS](https://nsis.sourceforge.io) (licencia zlib) a través de
 CPack. Instala el programa en `Archivos de programa\DonatellaTech\Lulumoy Studio`, muestra la
@@ -104,7 +121,7 @@ encuentra.
 Con `-DLULUMOY_HIDE_CONSOLE=OFF` se conserva la consola, necesaria para ver la salida de
 `--list` y `--apply`.
 
-El ejecutable, `libcvcore` y las carpetas `config/`, `lang/`, `assets/` y `help/` quedan en
+El ejecutable, `libcvcore.dll` (Windows) y las carpetas `config/`, `lang/`, `assets/` y `help/` quedan en
 `build/bin`. La compilación vuelve a copiar esas carpetas: edite los originales, no la copia.
 
 ## Uso
@@ -116,7 +133,7 @@ El ejecutable, `libcvcore` y las carpetas `config/`, `lang/`, `assets/` y `help/
 | Edición > Cambiar formato | 8 bits, 16 bits, Escala de grises, Color |
 | Edición > Filtros | Gaussiano, media, mediana, bilateral, enfocar, Canny, umbral (manual u Otsu), umbral adaptativo, brillo/contraste, morfología, convolución con núcleo definido por el usuario |
 | Edición > Canales | Extraer un canal, invertir canales, ganancia y desplazamiento por canal, reordenar canales |
-| Cadena | Ver cadena actual, Guardar cadena, Aplicar cadena desde archivo |
+| Cadena | Ver cadena actual, Guardar cadena, Aplicar cadena desde archivo, Aplicar cadena a una carpeta |
 | Ver | Acercar, alejar, 100 %, ajustar a la ventana, Histograma (Ctrl+H) |
 | Idioma | Un elemento por cada archivo de `lang/` |
 | Ayuda | Guía matemática de parámetros (F1), misión y visión de DonatellaTech, Acerca de |
@@ -214,6 +231,15 @@ filter.gaussian ksize=5 sigma=1.5
 format.togray
 ```
 
+*Cadena > Aplicar cadena a una carpeta* aplica la cadena actual, o una guardada en un
+archivo, a cada imagen de una carpeta (sin entrar en sus subcarpetas). Los resultados
+conservan el nombre y van a una subcarpeta nueva, `lulumoy_AAAA-MM-DD`, con la fecha del día;
+si ya existe, se usa `lulumoy_AAAA-MM-DD_2`, `_3`... Nunca se sobrescribe nada. Una ventana
+muestra el progreso y permite cancelar; las imágenes ya guardadas se conservan. Una imagen
+que falla (porque no se puede leer, por ejemplo) no detiene las demás, y el resumen la
+indica. Un resultado de 16 bits en un formato que no los admite (JPEG, BMP, WebP) se guarda
+como PNG.
+
 También sin interfaz:
 
 ```bash
@@ -221,6 +247,7 @@ lulumoy --list                                  # operaciones y parámetros
 lulumoy --info imagen.jpg                       # propiedades y metadatos
 lulumoy --svg imagen.png dibujo.svg epsilon=0.5 # vectorizar (sin parámetros: lista de claves)
 lulumoy --apply cadena.cvchain entrada.png salida.png
+lulumoy --apply-folder cadena.cvchain carpeta    # cada imagen -> carpeta/lulumoy_AAAA-MM-DD[_N]
 ```
 
 ### Guía matemática

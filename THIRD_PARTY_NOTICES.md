@@ -13,6 +13,9 @@ and have their own licenses:
 Both licenses allow these libraries to be used from an MIT-licensed program. The program
 links them dynamically (as separate `.dll` or `.so` files) and does not modify their code.
 
+The Linux packages (Ubuntu PPA, Debian) use the versions of these libraries provided by the
+distribution and do not bundle any of them.
+
 The icon (`assets/lulumoy_icon.svg` and the PNG and ICO files made from it) is an original
 design created for this project and is covered by the project's MIT license.
 
@@ -38,8 +41,11 @@ published (this repository) before or together with the installer, and why
 
 `empaquetar_windows.sh` automatically copies into `dist/licenses/` the licenses of the
 MSYS2 packages the `.dll` files come from, and creates `dist/licenses/PAQUETES.txt` with
-each package, its version and its license, so it can be reviewed. The installer includes
-that folder. The source code of every MSYS2 package is available at
+each package, its version and its license, so it can be reviewed, and
+`dist/licenses/FUENTES.txt` with the address of the source code of each package. The
+installer includes that folder. With `--fuentes`, the script downloads the source code of
+the GPL, LGPL and MPL packages into `instalador/fuentes/`, to publish it with each release.
+The source code of every MSYS2 package is also available at
 https://github.com/msys2/MINGW-packages and https://packages.msys2.org.
 
 The installer is built with [NSIS](https://nsis.sourceforge.io), under the zlib license,

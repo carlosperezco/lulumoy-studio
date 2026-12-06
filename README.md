@@ -36,7 +36,8 @@ deity or to speak for the Pijao people: the name is a tribute to that cultural h
 app/main.cpp            Entry point: resources, configuration, languages, startup
 app/version.h.in        Version header template (filled in by CMake)
 app/lulumoy.rc.in       Icon and version information for the Windows .exe
-core/  -> libcvcore     Operations (OpenCV). Knows nothing about the interface
+core/  -> cvcore        Operations (OpenCV). Knows nothing about the interface
+                        (a DLL on Windows; linked into the executable on Linux)
   include/cvcore/       operation.h, registry.h, params.h, pipeline.h, image_io.h,
                         image_info.h, vectorize.h, error.h
   src/                  registry, chains, reading/writing
@@ -48,7 +49,10 @@ config/app.conf         Title, icon, logo, welcome message, language
 lang/*.lang             Translations (es, en, it)
 help/<language>/        Math guide (HTML with MathML formulas)
 tools/ayuda/            Guide generator (Python)
-assets/                 Logo and icon (SVG, PNG and ICO)
+assets/                 Logo, icon (SVG, PNG and ICO), .desktop and AppStream metainfo
+doc/lulumoy.1           Manual page (Linux)
+tests/                  Tests without a display (ctest)
+tools/winget/           winget manifests (Windows Package Manager)
 ```
 
 Flow: `main` loads the configuration and languages and calls `cvgui::runGui`. The window
@@ -64,8 +68,16 @@ chosen, it builds the parameter dialog from `Operation::params()`, calls
 sudo apt install build-essential cmake pkg-config libgtk-3-dev libopencv-dev
 cmake -S . -B build
 cmake --build build -j
+ctest --test-dir build          # tests; they need no display
 ./build/bin/lulumoy
+sudo cmake --install build      # optional: installs in /usr/local
 ```
+
+The installation follows the usual Linux layout: `bin/lulumoy`, the resources in
+`share/lulumoy/`, the menu entry `share/applications/com.donatellatech.lulumoy.desktop`, the
+icons, the AppStream metadata (`share/metainfo/`) and the manual page (`man lulumoy`).
+`com.donatellatech.lulumoy` is the application ID. The Ubuntu/Debian packages are built from
+a separate `debian` branch.
 
 ### Windows (MSYS2, UCRT64 terminal)
 
@@ -89,8 +101,13 @@ self-contained folder with the executable, its DLLs and the GTK resources:
 ### Windows installer
 
 ```bash
-./empaquetar_windows.sh --instalador   # creates dist/ and instalador/LulumoyStudio-<version>-win64.exe
+./empaquetar_windows.sh --instalador             # creates dist/ and instalador/LulumoyStudio-<version>-win64.exe
+./empaquetar_windows.sh --instalador --fuentes    # also downloads the source code of the GPL/LGPL libraries
 ```
+
+`instalador/SHA256SUMS.txt` holds the checksums of what is published in each release. The
+installer always registers the program under the same key (`Lulumoy Studio`), so a new
+version replaces the previous one, and `/S` installs it silently (this is what winget uses).
 
 The installer is built with [NSIS](https://nsis.sourceforge.io) (zlib license) through
 CPack. It installs the program in `Program Files\DonatellaTech\Lulumoy Studio`, shows the
@@ -103,7 +120,7 @@ the official one if it finds it.
 With `-DLULUMOY_HIDE_CONSOLE=OFF` the console window is kept, which is needed to see the
 output of `--list` and `--apply`.
 
-The executable, `libcvcore` and the folders `config/`, `lang/`, `assets/` and `help/` end
+The executable, `libcvcore.dll` (Windows) and the folders `config/`, `lang/`, `assets/` and `help/` end
 up in `build/bin`. Every build copies those folders again: edit the originals, not the copy.
 
 ## Usage
@@ -115,7 +132,7 @@ up in `build/bin`. Every build copies those folders again: edit the originals, n
 | Edit > Change format | 8 bits, 16 bits, Grayscale, Color |
 | Edit > Filters | Gaussian, box, median, bilateral, sharpen, Canny, threshold (manual or Otsu), adaptive threshold, brightness/contrast, morphology, convolution with a user-defined kernel |
 | Edit > Channels | Extract a channel, invert channels, gain and offset per channel, reorder channels |
-| Chain | View current chain, Save chain, Apply chain from file |
+| Chain | View current chain, Save chain, Apply chain from file, Apply chain to a folder |
 | View | Zoom in, zoom out, 100 %, fit to window, Histogram (Ctrl+H) |
 | Language | One item for each file in `lang/` |
 | Help | Mathematical guide to parameters (F1), DonatellaTech: mission and vision, About |
@@ -211,6 +228,14 @@ filter.gaussian ksize=5 sigma=1.5
 format.togray
 ```
 
+*Chain > Apply chain to a folder* applies the current chain, or one saved in a file, to
+every image in a folder (not its subfolders). The results keep their file names and go to
+a new subfolder, `lulumoy_YYYY-MM-DD`, with the date of the day; if it already exists, it
+is `lulumoy_YYYY-MM-DD_2`, `_3`... Nothing is ever overwritten. A window shows the progress
+and allows cancelling; the images already saved are kept. An image that fails (it cannot
+be read, for example) does not stop the others, and the summary lists it. A 16-bit result
+whose format cannot store 16 bits (JPEG, BMP, WebP) is saved as PNG.
+
 Also without the interface:
 
 ```bash
@@ -218,6 +243,7 @@ lulumoy --list                                  # operations and parameters
 lulumoy --info image.jpg                        # properties and metadata
 lulumoy --svg image.png drawing.svg epsilon=0.5 # vectorize (no parameters: list of keys)
 lulumoy --apply chain.cvchain input.png output.png
+lulumoy --apply-folder chain.cvchain folder      # every image -> folder/lulumoy_YYYY-MM-DD[_N]
 lulumoy --version
 ```
 

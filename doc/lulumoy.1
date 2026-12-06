@@ -1,0 +1,96 @@
+.TH LULUMOY 1 "December 2026" "lulumoy 1.1.0" "User Commands"
+.SH NAME
+lulumoy \- modular image editor (Lulumoy Studio)
+.SH SYNOPSIS
+.B lulumoy
+.RI [ image ]
+.br
+.B lulumoy \-\-apply
+.I chain.cvchain input output
+.br
+.B lulumoy \-\-apply\-folder
+.I chain.cvchain folder
+.br
+.B lulumoy \-\-svg
+.I input output.svg
+.RI [ key = value ...]
+.br
+.B lulumoy \-\-info
+.I image
+.br
+.B lulumoy
+.RB [ \-\-list | \-\-version | \-\-help ]
+.SH DESCRIPTION
+.B lulumoy
+(Lulumoy Studio) is a graphical image editor based on OpenCV. It rotates,
+flips and crops images, applies affine and perspective transformations chosen
+with the mouse, and offers filters (Gaussian, median, bilateral, Canny,
+threshold, adaptive threshold, morphology, convolution with a user\-defined
+kernel), operations on each color channel, a histogram window and
+black\-and\-white vectorization to SVG. Every filter has a live preview.
+.PP
+Each operation applied to an image is recorded in a command chain, which can
+be saved to a text file and applied to other images, also without the
+graphical interface. The original file is never overwritten: results are
+always saved to a new file.
+.SH OPTIONS
+.TP
+.I image
+Image to open at start.
+.TP
+.BI \-\-apply " chain.cvchain input output"
+Apply a saved command chain to
+.I input
+and write the result to
+.IR output ,
+which must not exist.
+.TP
+.BI \-\-apply\-folder " chain.cvchain folder"
+Apply a saved command chain to every image in
+.IR folder .
+The results keep their names and are saved in a new subfolder
+.IR lulumoy_YYYY\-MM\-DD ,
+or
+.IR lulumoy_YYYY\-MM\-DD_2 ", " _3 ...
+if it already exists. Nothing is overwritten.
+.TP
+.BI \-\-svg " input output.svg"
+Vectorize an image to a new SVG file. Parameters are given as
+.IR key = value ;
+without them, the list of keys is shown.
+.TP
+.BI \-\-info " image"
+Show file properties and EXIF/GPS metadata.
+.TP
+.B \-\-list
+List the available operations and their parameters.
+.TP
+.B \-\-version
+Show the version.
+.TP
+.BR \-\-help ", " \-h
+Show a short help.
+.SH FILES
+.TP
+.I ~/.config/donatellatech/lulumoy/settings.conf
+User settings (the interface language).
+.TP
+.I /usr/share/lulumoy/
+Configuration, language files, images and the math guide (HTML).
+.SH ENVIRONMENT
+.TP
+.B LULUMOY_HOME
+Folder with the program resources
+.RI ( config/ ", " lang/ ", " assets/ ", " help/ )
+to use instead of the installed ones.
+.TP
+.B XDG_CONFIG_HOME
+Base folder for the user settings.
+.SH BUGS
+Report bugs at
+.UR https://github.com/carlosperezco/lulumoy-studio/issues
+.UE .
+.SH AUTHOR
+Carlos N. Perez\-Montenegro (DonatellaTech) <contacto@donatellatech.com>.
+.SH COPYRIGHT
+The program's source code is released under the MIT license.

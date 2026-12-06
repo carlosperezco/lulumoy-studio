@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 Carlos N. Perez-Montenegro (DonatellaTech) -->
+<component type="desktop-application">
+  <id>com.donatellatech.lulumoy</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Lulumoy Studio</name>
+  <summary>Modular image editor with filters and vectorization</summary>
+  <summary xml:lang="es">Editor de imágenes modular con filtros y vectorización</summary>
+  <summary xml:lang="it">Editor di immagini modulare con filtri e vettorizzazione</summary>
+  <developer id="com.donatellatech">
+    <name>DonatellaTech</name>
+  </developer>
+  <description>
+    <p>Lulumoy Studio edits images with OpenCV in a single, simple window. Every filter shows a live preview, and the original file is never overwritten: results are always saved to a new file.</p>
+    <p xml:lang="es">Lulumoy Studio edita imágenes con OpenCV en una sola ventana sencilla. Cada filtro muestra una vista previa en vivo y el archivo original nunca se sobrescribe: el resultado siempre se guarda en un archivo nuevo.</p>
+    <p xml:lang="it">Lulumoy Studio modifica immagini con OpenCV in un'unica finestra semplice. Ogni filtro mostra un'anteprima dal vivo e il file originale non viene mai sovrascritto: il risultato si salva sempre in un nuovo file.</p>
+    <ul>
+      <li>Rotate, flip and crop, and affine and perspective transformations chosen with the mouse</li>
+      <li xml:lang="es">Rotar, voltear y recortar, y transformaciones afín y de perspectiva eligiendo los puntos con el ratón</li>
+      <li xml:lang="it">Ruotare, capovolgere e ritagliare, e trasformazioni affini e prospettiche scelte con il mouse</li>
+      <li>Filters: Gaussian, median, bilateral, Canny, threshold (manual, Otsu or adaptive), morphology and convolution with your own kernel</li>
+      <li xml:lang="es">Filtros: gaussiano, mediana, bilateral, Canny, umbral (manual, Otsu o adaptativo), morfología y convolución con un núcleo propio</li>
+      <li xml:lang="it">Filtri: gaussiano, mediana, bilaterale, Canny, soglia (manuale, Otsu o adattiva), morfologia e convoluzione con un nucleo proprio</li>
+      <li>Edit, invert, extract or reorder each color channel, and a histogram window with statistics</li>
+      <li xml:lang="es">Editar, invertir, extraer o reordenar cada canal de color, y una ventana de histograma con estadísticas</li>
+      <li xml:lang="it">Modificare, invertire, estrarre o riordinare ogni canale di colore, e una finestra dell'istogramma con statistiche</li>
+      <li>Black-and-white vectorization to SVG</li>
+      <li xml:lang="es">Vectorización en blanco y negro a SVG</li>
+      <li xml:lang="it">Vettorizzazione in bianco e nero in SVG</li>
+      <li>Command chains that can be saved and applied to other images, also from the command line</li>
+      <li xml:lang="es">Cadenas de comandos que se guardan y se aplican a otras imágenes, también desde la línea de comandos</li>
+      <li xml:lang="it">Catene di comandi che si salvano e si applicano ad altre immagini, anche dalla riga di comando</li>
+      <li>A math guide that explains every parameter with formulas</li>
+      <li xml:lang="es">Una guía matemática que explica cada parámetro con fórmulas</li>
+      <li xml:lang="it">Una guida matematica che spiega ogni parametro con formule</li>
+    </ul>
+    <p>The interface is available in English, Spanish and Italian.</p>
+    <p xml:lang="es">La interfaz está en inglés, español e italiano.</p>
+    <p xml:lang="it">L'interfaccia è in inglese, spagnolo e italiano.</p>
+  </description>
+  <launchable type="desktop-id">com.donatellatech.lulumoy.desktop</launchable>
+  <provides>
+    <binary>lulumoy</binary>
+    <mediatype>image/png</mediatype>
+    <mediatype>image/jpeg</mediatype>
+    <mediatype>image/tiff</mediatype>
+    <mediatype>image/bmp</mediatype>
+    <mediatype>image/webp</mediatype>
+  </provides>
+  <categories>
+    <category>Graphics</category>
+    <category>RasterGraphics</category>
+  </categories>
+  <keywords>
+    <keyword>image</keyword>
+    <keyword>photo</keyword>
+    <keyword>filter</keyword>
+    <keyword>histogram</keyword>
+    <keyword>convolution</keyword>
+    <keyword>SVG</keyword>
+    <keyword>OpenCV</keyword>
+  </keywords>
+  <screenshots>
+    <screenshot type="default">
+      <caption>An image open in the main window, with the pixel rulers and the Filters menu</caption>
+      <caption xml:lang="es">Una imagen abierta en la ventana principal, con las reglas en píxeles y el menú Filtros</caption>
+      <caption xml:lang="it">Un'immagine aperta nella finestra principale, con i righelli in pixel e il menu Filtri</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/lulumoy-studio/main/Screenshots/main-window.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Convolution filter with a kernel typed in a table and a live preview</caption>
+      <caption xml:lang="es">Filtro de convolución con el núcleo escrito en una tabla y vista previa en vivo</caption>
+      <caption xml:lang="it">Filtro di convoluzione con il nucleo scritto in una tabella e anteprima dal vivo</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/lulumoy-studio/main/Screenshots/convolution.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Crop dialog with a live preview of the result</caption>
+      <caption xml:lang="es">Diálogo de recorte con vista previa del resultado</caption>
+      <caption xml:lang="it">Finestra di ritaglio con anteprima dal vivo del risultato</caption>
+      <image>https://raw.githubusercontent.com/carlosperezco/lulumoy-studio/main/Screenshots/crop.png</image>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://donatellatech.com/LulumoyStudio/</url>
+  <url type="help">https://donatellatech.com/LulumoyStudio/?lang=en&amp;p=manual</url>
+  <url type="donation">https://buymeacoffee.com/CarlosNPerezM</url>
+  <url type="bugtracker">https://github.com/carlosperezco/lulumoy-studio/issues</url>
+  <url type="vcs-browser">https://github.com/carlosperezco/lulumoy-studio</url>
+  <update_contact>contacto@donatellatech.com</update_contact>
+  <content_rating type="oars-1.1"/>
+  <branding>
+    <color type="primary" scheme_preference="light">#a5d6a7</color>
+    <color type="primary" scheme_preference="dark">#1f5e1c</color>
+  </branding>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <releases>
+    <release version="1.1.0" date="2026-12-06">
+      <description>
+        <p>New convolution filter with a user-defined kernel, adaptive and Otsu thresholds, operations on each color channel and a histogram window. Builds with OpenCV 4 and 5, and installs as a standard Linux desktop application.</p>
+      </description>
+    </release>
+    <release version="1.0.0" date="2026-11-22"/>
+  </releases>
+</component>

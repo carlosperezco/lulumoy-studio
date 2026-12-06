@@ -24,6 +24,20 @@ edit.restore = Restore original image
 chain.view = View current chain
 chain.save = Save chain…
 chain.apply = Apply chain from file…
+chain.apply_folder = Apply chain to a folder…
+dialog.choose_folder = Choose the folder with the images
+batch.which_chain = Which chain do you want to apply to the images in the folder?
+batch.current_chain = Current chain
+batch.file_chain = From file…
+batch.title = Applying the chain to the folder
+batch.progress = Image {i} of {n}: {file}
+batch.cancelling = Cancelling… (finishing the current image)
+batch.done = {done} of {total} images were saved in the new folder:
+batch.cancelled = Cancelled. {done} of {total} images were saved in:
+batch.failed = Could not be processed:
+batch.more = … and {n} more
+status.batch_done = Chain applied to the folder:
+err.no_images = The folder has no images
 chain.empty = The chain is empty: no operation has been applied yet.
 chain.title = Applied command chain:
 
@@ -293,8 +307,8 @@ about.libraries = Libraries
 mission.title = DonatellaTech
 mission.mission = Mission
 mission.vision = Vision
-mission.mission_text = Our mission is to provide innovative and high-quality engineering services by developing software (SW) and firmware (FW) for home and industrial systems in key areas such as agriculture, livestock, and healthcare. We specialize in the implementation of advanced technological solutions, always focused on benefiting the community, preserving nature, and improving human health.
-mission.vision_text = Our vision is to become a global benchmark in the development of technologies that promote a positive impact on society and the environment. We believe in a future where respect, diversity, and multiculturalism are fundamental, and in the power of combining theoretical knowledge with practical implementation to address the challenges of today and tomorrow.
+mission.mission_text = Our mission is to create innovative, high-quality engineering solutions, developing software (SW) and firmware (FW) for home and industrial systems in key areas such as agriculture, livestock farming and the hospital sector. We specialize in implementing advanced technological solutions, always with a focus on benefiting the community, preserving nature and improving human health.
+mission.vision_text = Our vision is to be a global reference in the development of technologies that promote a positive impact on society and the environment. We believe in a future where respect, diversity and multiculturalism are fundamental, and in the power of combining theoretical knowledge with practical implementation to solve the challenges of the present and the future.
 
 # Parameter dialog preview
 prev.preview = Preview

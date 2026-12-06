@@ -4,6 +4,11 @@ cmake_minimum_required(VERSION 3.16)
 # las propiedades del .exe y la documentación. Ver "Versiones" en el README.
 project(lulumoy VERSION 1.1.0 LANGUAGES CXX)
 
+# Identificador de la aplicación (escritorio de Linux, AppStream, Flathub). Da
+# nombre al .desktop, a los iconos y al metainfo instalados, y la ventana se
+# registra con él para que el escritorio la asocie con su icono.
+set(LULUMOY_APP_ID "com.donatellatech.lulumoy")
+
 # ---------------------------------------------------------------------------
 # Opciones generales
 # ---------------------------------------------------------------------------
@@ -15,17 +20,29 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release)
 endif()
 
+include(GNUInstallDirs)
+
 # Todo (ejecutable y librerías) queda junto en build/bin.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
-# cvcore es una librería dinámica; en Windows se exportan todos sus símbolos.
+# cvcore: en Windows es una DLL (libcvcore.dll, junto al .exe). En Linux se
+# enlaza dentro del ejecutable, como en los paquetes de Debian/Ubuntu, que no
+# admiten una librería compartida privada sin versión en /usr/lib.
+if(WIN32)
+    set(_lulumoy_shared_default ON)
+else()
+    set(_lulumoy_shared_default OFF)
+endif()
+option(LULUMOY_SHARED_CORE "cvcore como librería dinámica" ${_lulumoy_shared_default})
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-# En Linux el ejecutable busca libcvcore.so en su propia carpeta.
-set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
-set(CMAKE_INSTALL_RPATH "$ORIGIN;$ORIGIN/../lib")
+if(LULUMOY_SHARED_CORE)
+    # El ejecutable busca libcvcore.so en su propia carpeta.
+    set(CMAKE_BUILD_RPATH_USE_ORIGIN ON)
+    set(CMAKE_INSTALL_RPATH "$ORIGIN;$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+endif()
 
 if(MSVC)
     add_compile_options(/utf-8 /W3)
@@ -53,11 +70,18 @@ pkg_check_modules(GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
 #
 # Cada .cpp de core/modules es un módulo que se registra solo. Para añadir
 # una operación basta con crear un archivo ahí; CMake lo detecta.
-# Es una librería dinámica para que el enlazador no descarte los módulos.
+# Es una librería dinámica o de objetos (OBJECT), nunca estática (.a): de una
+# .a el enlazador descartaría los módulos, porque nadie los llama por nombre.
 # ---------------------------------------------------------------------------
 file(GLOB CVCORE_MODULES CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/core/modules/*.cpp)
 
-add_library(cvcore SHARED
+if(LULUMOY_SHARED_CORE)
+    set(_lulumoy_core_type SHARED)
+else()
+    set(_lulumoy_core_type OBJECT)
+endif()
+add_library(cvcore ${_lulumoy_core_type}
+    core/src/batch.cpp
     core/src/channels.cpp
     core/src/histogram.cpp
     core/src/image_info.cpp
@@ -70,6 +94,12 @@ add_library(cvcore SHARED
 )
 target_include_directories(cvcore PUBLIC core/include ${OpenCV_INCLUDE_DIRS})
 target_link_libraries(cvcore PUBLIC ${OpenCV_LIBS})
+
+# Cabeceras y dependencias de cvcore, para quien solo lo usa (cvgui). El código
+# de cvcore se enlaza una sola vez, en el ejecutable y en las pruebas.
+add_library(cvcore_api INTERFACE)
+target_include_directories(cvcore_api INTERFACE core/include ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(cvcore_api INTERFACE ${OpenCV_LIBS})
 
 # ---------------------------------------------------------------------------
 # cvgui: interfaz gráfica (GTK 3)
@@ -90,7 +120,7 @@ add_library(cvgui STATIC
 # Cabecera con la versión, generada en build/generated.
 configure_file(app/version.h.in ${CMAKE_BINARY_DIR}/generated/lulumoy_version.h @ONLY)
 target_include_directories(cvgui PUBLIC gui/include ${CMAKE_BINARY_DIR}/generated PRIVATE gui/src)
-target_link_libraries(cvgui PUBLIC cvcore PRIVATE PkgConfig::GTK3)
+target_link_libraries(cvgui PUBLIC cvcore_api PRIVATE PkgConfig::GTK3)
 
 # ---------------------------------------------------------------------------
 # lulumoy: ejecutable (gestión central)
@@ -113,7 +143,8 @@ if(WIN32 AND MINGW AND LULUMOY_HIDE_CONSOLE)
     target_link_options(lulumoy PRIVATE -mwindows)
 endif()
 
-# Copia configuración, idiomas e imágenes junto al ejecutable.
+# Copia configuración, idiomas, imágenes y ayuda junto al ejecutable
+# (findResourceDir() en app/main.cpp los busca ahí o en ../share/lulumoy).
 add_custom_command(TARGET lulumoy POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/config $<TARGET_FILE_DIR:lulumoy>/config
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/lang $<TARGET_FILE_DIR:lulumoy>/lang
@@ -123,9 +154,20 @@ add_custom_command(TARGET lulumoy POST_BUILD
 )
 
 # ---------------------------------------------------------------------------
-# Instalación
+# Pruebas sin pantalla (ctest): núcleo y línea de comandos
 # ---------------------------------------------------------------------------
-include(GNUInstallDirs)
+option(LULUMOY_TESTS "Compilar las pruebas" ON)
+if(LULUMOY_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
+
+# ---------------------------------------------------------------------------
+# Instalación
+#   Linux:  bin/lulumoy, share/lulumoy/{config,lang,assets,help},
+#           .desktop, iconos, metainfo (AppStream) y página de manual.
+#   Windows: la carpeta dist/ (ver más abajo).
+# ---------------------------------------------------------------------------
 if(WIN32)
     # En Windows se instala tal cual la carpeta dist/ que crea
     # empaquetar_windows.sh: programa, DLL, recursos de GTK y licencias.
@@ -137,12 +179,23 @@ if(WIN32)
         endif()")
     install(DIRECTORY "${LULUMOY_DIST_DIR}/" DESTINATION .)
 else()
-    install(TARGETS lulumoy cvcore
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    )
-    install(DIRECTORY config lang assets help DESTINATION ${CMAKE_INSTALL_DATADIR}/lulumoy)
+    install(TARGETS lulumoy RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    if(LULUMOY_SHARED_CORE)
+        install(TARGETS cvcore LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    endif()
+    install(DIRECTORY config lang help DESTINATION ${CMAKE_INSTALL_DATADIR}/lulumoy)
+    # assets/ sin los archivos de escritorio, que van a sus carpetas estándar.
+    install(DIRECTORY assets DESTINATION ${CMAKE_INSTALL_DATADIR}/lulumoy
+        PATTERN "*.ico" EXCLUDE
+        PATTERN "*.desktop" EXCLUDE
+        PATTERN "*.metainfo.xml" EXCLUDE)
+    install(FILES assets/${LULUMOY_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES assets/${LULUMOY_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+    install(FILES assets/lulumoy_icon.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
+        RENAME ${LULUMOY_APP_ID}.svg)
+    install(FILES assets/lulumoy_icon.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
+        RENAME ${LULUMOY_APP_ID}.png)
+    install(FILES doc/lulumoy.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 endif()
 
 # ---------------------------------------------------------------------------

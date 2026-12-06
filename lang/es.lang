@@ -24,6 +24,20 @@ edit.restore = Restaurar imagen original
 chain.view = Ver cadena actual
 chain.save = Guardar cadena…
 chain.apply = Aplicar cadena desde archivo…
+chain.apply_folder = Aplicar cadena a una carpeta…
+dialog.choose_folder = Elegir la carpeta con las imágenes
+batch.which_chain = ¿Qué cadena quiere aplicar a las imágenes de la carpeta?
+batch.current_chain = Cadena actual
+batch.file_chain = Desde archivo…
+batch.title = Aplicando la cadena a la carpeta
+batch.progress = Imagen {i} de {n}: {file}
+batch.cancelling = Cancelando… (se termina la imagen actual)
+batch.done = Se guardaron {done} de {total} imágenes en la carpeta nueva:
+batch.cancelled = Proceso cancelado. Se guardaron {done} de {total} imágenes en:
+batch.failed = No se pudieron procesar:
+batch.more = … y {n} más
+status.batch_done = Cadena aplicada a la carpeta:
+err.no_images = La carpeta no tiene imágenes
 chain.empty = La cadena está vacía: todavía no se ha aplicado ninguna operación.
 chain.title = Cadena de comandos aplicada:
 
@@ -293,8 +307,8 @@ about.libraries = Bibliotecas
 mission.title = DonatellaTech
 mission.mission = Misión
 mission.vision = Visión
-mission.mission_text = Nuestra misión es ofrecer servicios de ingeniería innovadores y de alta calidad mediante el desarrollo de software (SW) y firmware (FW) para sistemas domésticos e industriales en áreas clave como la agricultura, la ganadería y la salud. Nos especializamos en la implementación de soluciones tecnológicas avanzadas, siempre enfocadas en beneficiar a la comunidad, preservar la naturaleza y mejorar la salud humana.
-mission.vision_text = Nuestra visión es convertirnos en un referente mundial en el desarrollo de tecnologías que generen un impacto positivo en la sociedad y el medio ambiente. Creemos en un futuro en el que el respeto, la diversidad y la multiculturalidad sean fundamentales, y en el poder de combinar el conocimiento teórico con la implementación práctica para afrontar los retos de hoy y de mañana.
+mission.mission_text = Nuestra misión es crear soluciones de ingeniería innovadoras y de alta calidad, desarrollando software (SW) y firmware (FW) para sistemas caseros e industriales en áreas clave como la agricultura, la ganadería y el sector hospitalario. Nos especializamos en la implementación de soluciones tecnológicas avanzadas, siempre con un enfoque en beneficiar a la comunidad, preservar la naturaleza y mejorar la salud humana.
+mission.vision_text = Nuestra visión es ser un referente global en el desarrollo de tecnologías que promuevan un impacto positivo en la sociedad y el medio ambiente. Creemos en un futuro donde el respeto, la diversidad y la multiculturalidad sean fundamentales, y en el poder de combinar conocimiento teórico con implementación práctica para resolver los desafíos del presente y el futuro.
 
 # Vista previa de los diálogos de parámetros
 prev.preview = Vista previa

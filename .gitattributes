@@ -1,0 +1,5 @@
+# Los scripts de bash deben tener finales de línea de Linux (LF) también en Windows.
+*.sh text eol=lf
+doc/*.1 text eol=lf
+*.png binary
+*.ico binary
