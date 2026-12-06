@@ -1,0 +1,4 @@
+# Las páginas de la guía matemática (help/) se generan con tools/ayuda/gen.py a partir
+# de tools/ayuda/pages_*.py y lang/*.lang, todo incluido en el código fuente. Las
+# fórmulas MathML ocupan líneas largas.
+lulumoy source: source-is-missing [help/*]

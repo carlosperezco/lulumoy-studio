@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=cmake
+
+# El núcleo (cvcore) se enlaza dentro del ejecutable: sin librería privada en /usr/lib.
+override_dh_auto_configure:
+	dh_auto_configure -- -DLULUMOY_SHARED_CORE=OFF -DLULUMOY_TESTS=ON

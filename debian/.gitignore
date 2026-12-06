@@ -1,0 +1,7 @@
+/.debhelper/
+/debhelper-build-stamp
+/files
+/lulumoy/
+/*.substvars
+/*.debhelper
+/*.debhelper.log

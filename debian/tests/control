@@ -1,0 +1,2 @@
+Test-Command: lulumoy --version && lulumoy --help && lulumoy --list > /dev/null
+Restrictions: superficial
